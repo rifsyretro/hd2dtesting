@@ -2,7 +2,7 @@
 
 This document is the drop-in contract for final Disgaea 5-style pixel art. Placeholder sheets already live at `res://assets/sprites/classes/<class_id>/` and use the same layout the runtime expects.
 
-Batch 1 (`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`), Batch 2 (`witch`, `martial_artist`, `fight_mistress`, `clergy`, `thief`, `maid`, `gunner`), Batch 3 (`ninja`, `lady_samurai`, `armor_knight`, `magic_knight`), and Batch 4 (`celestial_host`, `celestial_hostess`, `professor`, `wrestler`, `pirate`) ship **full-color cel-shaded** sheets. The other 25 classes still use indexed placeholder art until their painted sheets arrive.
+Batch 1 (`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`), Batch 2 (`witch`, `martial_artist`, `fight_mistress`, `clergy`, `thief`, `maid`, `gunner`), Batch 3 (`ninja`, `lady_samurai`, `armor_knight`, `magic_knight`), Batch 4 (`celestial_host`, `celestial_hostess`, `professor`, `wrestler`, `pirate`), and Batch 5 (`sage`, `dark_knight`, `kunoichi`, `sorcerer`, `asagi`) ship **full-color cel-shaded** sheets. All 26 humanoid classes plus Prinny are painted. The remaining 20 monster classes still use indexed placeholder art until their painted sheets arrive.
 
 ## Folder layout
 
@@ -130,7 +130,7 @@ Each class stores **6 tier palettes**. A palette is five hex colors, in order:
 
 Outline, metal, white, and dark stay constant so silhouettes remain readable. Tier 1–6 names live on `UnitClassData.tier_names`.
 
-Indexed sheets remain the path for the 25 placeholder classes. `tools/generate_sprites.py` skips any class whose `sheet.json` already declares `"color_mode": "full_color"`.
+Indexed sheets remain the path for the 20 remaining monster placeholder classes. `tools/generate_sprites.py` skips any class whose `sheet.json` already declares `"color_mode": "full_color"`.
 
 ## Optional sprite normal maps
 
@@ -194,4 +194,10 @@ Capture the batch-4 showcase from the arena with:
 
 ```bash
 godot --path . --script res://tools/capture_batch4_showcase.gd
+```
+
+Capture the batch-5 showcase from the arena with:
+
+```bash
+godot --path . --script res://tools/capture_batch5_showcase.gd
 ```
