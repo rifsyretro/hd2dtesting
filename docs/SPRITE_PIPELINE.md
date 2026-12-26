@@ -2,13 +2,17 @@
 
 This document is the drop-in contract for final Disgaea 5-style pixel art. Placeholder sheets already live at `res://assets/sprites/classes/<class_id>/` and use the same layout the runtime expects.
 
+Batch 1 (`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`) ships **full-color cel-shaded** sheets. The other 41 classes still use indexed placeholder art until their painted sheets arrive.
+
 ## Folder layout
 
 ```
 res://assets/sprites/classes/<class_id>/
-  front_dl.png    # facing down-left (isometric front)
-  back_ul.png     # facing up-left (isometric back)
-  sheet.json      # optional metadata; runtime does not require it
+  front_dl.png      # facing down-left (isometric front)
+  back_ul.png       # facing up-left (isometric back)
+  sheet.json        # metadata; set color_mode for painted sheets
+  front_dl_n.png    # optional sprite normal map, same geometry as front_dl
+  back_ul_n.png     # optional sprite normal map, same geometry as back_ul
 ```
 
 `class_id` values are snake_case roster ids: `warrior`, `valkyrie`, `magician`, `witch`, `martial_artist`, `fight_mistress`, `clergy`, `cleric`, `thief`, `maid`, `archer`, `gunner`, `ninja`, `lady_samurai`, `armor_knight`, `magic_knight`, `celestial_host`, `celestial_hostess`, `professor`, `wrestler`, `pirate`, `sage`, `dark_knight`, `kunoichi`, `sorcerer`, `asagi`, `prinny`, `imp`, `orc`, `rabbit`, `fairy`, `sludge`, `slumber_cat`, `winged_warrior`, `undead`, `shroom`, `flora_beast`, `felynn`, `sea_angel`, `succubus`, `chimera`, `nether_noble`, `bear`, `dragon_king`, `nine_tails`, `twin_dragon`, `horseman`.
@@ -63,9 +67,45 @@ Facing is **camera-relative**. When the player presses `Q`/`E`, the camera yaw s
 
 Do **not** bake left/right pairs. Keep lighting and weapon hands consistent so a horizontal flip still reads.
 
-## Palette-swap source colors
+## Color modes
 
-Placeholder art (and any final art that should recolor by tier) must use this exact source palette. The shader `res://shaders/palette_swap.gdshader` remaps these RGB values; nearby anti-aliased pixels will not swap cleanly.
+`sheet.json` selects the billboard material:
+
+| `color_mode` | Art | Shader |
+| --- | --- | --- |
+| omitted or `"indexed"` | Exact 10-color source palette | `res://shaders/palette_swap.gdshader` |
+| `"full_color"` | Painted / cel-shaded RGBA | `res://shaders/sprite_full_color.gdshader` |
+
+If `color_mode` is missing, the runtime samples the sheet. More than 32 unique opaque colors is treated as `full_color`; otherwise the class stays on the indexed palette swap.
+
+Example for a painted class:
+
+```json
+{
+  "class_id": "warrior",
+  "cell_w": 120,
+  "cell_h": 192,
+  "columns": 4,
+  "color_mode": "full_color",
+  "filter": "nearest",
+  "directions": ["front_dl", "back_ul"]
+}
+```
+
+### Full-color sheets
+
+Painted sheets **must not** go through the 10-color palette swap. Nearby cel-shaded pixels would remap incorrectly and destroy the original art.
+
+- Tier 1 draws the source pixels unchanged, with nearest-neighbor filtering, no mipmaps, and alpha discard so edges stay crisp.
+- Tiers 2–6 apply a small hue / saturation / value shift in `sprite_full_color.gdshader` so ranks stay distinguishable without replacing the painted colors.
+- Enemy team tint and damage flash still apply.
+- Billboard units keep the HD-2D ground contact shadow, and the sprite quad can cast a directional shadow onto the arena.
+
+Import painted PNGs with **Filter = Nearest**, **Mipmaps = Off**, and **Fix Alpha Border = Off** so transparent edges do not pick up a dark fringe.
+
+### Indexed palette-swap source colors
+
+Placeholder art (and any final art that should recolor by exact palette) must use this source palette. The shader `res://shaders/palette_swap.gdshader` remaps these RGB values; nearby anti-aliased pixels will not swap cleanly.
 
 | Role | Hex | RGB |
 | --- | --- | --- |
@@ -90,12 +130,21 @@ Each class stores **6 tier palettes**. A palette is five hex colors, in order:
 
 Outline, metal, white, and dark stay constant so silhouettes remain readable. Tier 1–6 names live on `UnitClassData.tier_names`.
 
-If final art is already fully colored per tier, either:
+Indexed sheets remain the path for the 41 placeholder classes. `tools/generate_sprites.py` skips any class whose `sheet.json` already declares `"color_mode": "full_color"`.
 
-- keep using the source palette and let the shader recolor, or
-- ship per-tier sheets and bypass the shader (requires a small runtime change).
+## Optional sprite normal maps
 
-The intended path is **one pair of sheets per class + palette swap**.
+Both billboard shaders expose:
+
+- `normal_texture` — tangent-space normal map, same UVs / sheet layout as the albedo sheet
+- `use_normal_map` — defaults to `false`
+
+When no normal map is assigned, lighting from the normal slot stays **flat / disabled** and the albedo is unchanged. Drop in Octopath / Triangle Strategy-style maps later as:
+
+- `front_dl_n.png` and `back_ul_n.png` beside the color sheets, or
+- `sheet.json` fields `"normal_front_dl"` and `"normal_back_ul"` (filename or `res://` path)
+
+When a normal map is present, the shader applies a wrapped directional light so the sprite can pick up HD-2D form lighting without changing the sheet geometry.
 
 ## Modular layers
 
@@ -110,14 +159,21 @@ Weapons may be drawn into the body sheet for the prototype. Final art can leave 
 ## Drop-in checklist
 
 1. Export `front_dl.png` and `back_ul.png` at 480×1728, 120×192 cells, transparent background.
-2. Use only the source palette if the class should tier-recolor.
+2. Set `"color_mode": "full_color"` in `sheet.json` for painted sheets. Use the source palette only when the class should keep indexed tier recoloring.
 3. Keep row order and frame counts identical.
 4. Replace the files under `res://assets/sprites/classes/<class_id>/`.
-5. Reimport in Godot with Filter = Nearest, Mipmaps = Off.
-6. Spawn the class in `TacticalTestArena` and rotate the camera with `Q`/`E` to confirm all four facings.
+5. Reimport in Godot with Filter = Nearest, Mipmaps = Off. For full-color sheets, also disable Fix Alpha Border.
+6. Optionally add `front_dl_n.png` / `back_ul_n.png` normal maps with the same layout.
+7. Spawn the class in `TacticalTestArena` and rotate the camera with `Q`/`E` to confirm all four facings.
 
-Regenerate placeholders at any time with:
+Regenerate remaining placeholder sheets with:
 
 ```bash
 python3 tools/generate_sprites.py
+```
+
+Capture the batch-1 showcase from the arena with:
+
+```bash
+godot --path . --script res://tools/capture_batch1_showcase.gd
 ```

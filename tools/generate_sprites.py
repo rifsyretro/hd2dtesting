@@ -623,9 +623,20 @@ def build_sheet(class_id: str, back: bool) -> Image.Image:
 def main() -> None:
     catalog = list(HUMANOIDS) + list(MONSTERS)
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
+    skipped = 0
     for class_id in catalog:
         dest = OUT_ROOT / class_id
         dest.mkdir(parents=True, exist_ok=True)
+        meta_path = dest / "sheet.json"
+        if meta_path.exists():
+            try:
+                existing = json.loads(meta_path.read_text())
+            except json.JSONDecodeError:
+                existing = {}
+            if str(existing.get("color_mode", "")).strip().lower() == "full_color":
+                print("skip full_color", class_id)
+                skipped += 1
+                continue
         build_sheet(class_id, False).save(dest / "front_dl.png")
         build_sheet(class_id, True).save(dest / "back_ul.png")
         meta = {
@@ -635,10 +646,11 @@ def main() -> None:
             "columns": COLS,
             "rows": [{"name": n, "frames": f} for n, f in ROWS],
             "directions": ["front_dl", "back_ul"],
+            "color_mode": "indexed",
         }
-        (dest / "sheet.json").write_text(json.dumps(meta, indent=2) + "\n")
+        meta_path.write_text(json.dumps(meta, indent=2) + "\n")
         print("wrote", class_id)
-    print("generated", len(catalog), "classes")
+    print("generated", len(catalog) - skipped, "classes;", skipped, "full_color sheets preserved")
 
 
 if __name__ == "__main__":

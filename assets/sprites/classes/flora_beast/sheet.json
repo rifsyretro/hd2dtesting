@@ -44,5 +44,6 @@
   "directions": [
     "front_dl",
     "back_ul"
-  ]
+  ],
+  "color_mode": "indexed"
 }

@@ -2,6 +2,10 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_opaque, specular_disabled;
 
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_disable;
+uniform sampler2D normal_texture : hint_normal, filter_nearest, repeat_disable;
+uniform bool use_normal_map = false;
+uniform vec3 light_dir = vec3(0.35, 0.82, 0.45);
+uniform float light_wrap : hint_range(0.0, 1.0) = 0.42;
 uniform vec4 pal_primary : source_color = vec4(0.24, 0.44, 0.84, 1.0);
 uniform vec4 pal_secondary : source_color = vec4(0.83, 0.64, 0.29, 1.0);
 uniform vec4 pal_accent : source_color = vec4(0.88, 0.25, 0.38, 1.0);
@@ -43,12 +47,24 @@ vec3 remap_palette(vec3 c) {
 	return outc;
 }
 
+vec3 apply_optional_normal_light(vec3 rgb, vec2 uv) {
+	if (!use_normal_map) {
+		return rgb;
+	}
+	vec3 n = texture(normal_texture, uv).xyz * 2.0 - 1.0;
+	n.y = -n.y;
+	float ndotl = clamp(dot(normalize(n), normalize(light_dir)), 0.0, 1.0);
+	float shade = mix(light_wrap, 1.12, ndotl);
+	return rgb * shade;
+}
+
 void fragment() {
 	vec4 tex = texture(albedo_tex, UV);
 	if (tex.a < 0.1) {
 		discard;
 	}
 	vec3 swapped = remap_palette(tex.rgb);
+	swapped = apply_optional_normal_light(swapped, UV);
 	swapped *= team_tint.rgb;
 	swapped = mix(swapped, vec3(1.0), flash);
 	ALBEDO = swapped;

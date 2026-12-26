@@ -54,17 +54,19 @@ Quick buttons: **Spawn Sample Squad** and **Clear Units**. After selecting a uni
 | `scripts/grid/tactical_grid.gd` | 3D tile blocks, picking, highlights, Geo markers |
 | `scripts/combat/battle_state.gd` | Headless battle state used by the arena and tests |
 | `scripts/combat/combat_rules.gd` | Attack, damage, lift/throw, Prinny explosion |
-| `scripts/units/tactical_unit.gd` | Billboard sprite, palette shader, facing, animation, shadow, weapon marker |
+| `scripts/units/tactical_unit.gd` | Billboard sprite, palette or full-color shader, facing, animation, shadow, weapon marker |
+| `scripts/data/sprite_sheet.gd` | Sheet paths, `sheet.json` color mode, optional normal maps |
 | `scripts/camera/tactical_camera.gd` | 90° rotatable isometric camera |
 | `scripts/arena/tactical_test_arena.gd` | Playable test arena loop |
-| `shaders/palette_swap.gdshader` | Tier palette swap |
-| `assets/sprites/classes/` | Placeholder 120×192 sheets |
+| `shaders/palette_swap.gdshader` | Indexed tier palette swap for placeholder sheets |
+| `shaders/sprite_full_color.gdshader` | Full-color billboard shader with tier tint and optional normals |
+| `assets/sprites/classes/` | 120×192 sheets; batch 1 painted art for 6 starter classes |
 | `docs/SPRITE_PIPELINE.md` | Drop-in contract for Pixel Art Designer |
 
 ## Roster
 
 All **26 humanoid** and **21 monster** Disgaea 5 Complete generic classes are registered, including DLC humanoids Celestial Hostess, Kunoichi, and Sorcerer. Rank-1 HP/SP/ATK/DEF/INT/RES/HIT/SPD, MV, JM, TH, counter, and crit values follow Disgaea 5 class data. Higher tiers use the authentic tier names and per-tier base stats.
 
-## Sprite placeholders
+## Sprites
 
-Until final art lands, each class has procedurally generated `front_dl` / `back_ul` sheets. See `docs/SPRITE_PIPELINE.md` for the exact drop-in layout.
+`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, and `prinny` use full-color painted sheets. The other 41 classes still use procedurally generated indexed placeholders. See `docs/SPRITE_PIPELINE.md` for the drop-in layout, `color_mode` flag, and optional normal-map hook.

@@ -9,6 +9,7 @@ var _passed: int = 0
 func _init() -> void:
 	print("=== HD-2D Disgaea tactical tests ===")
 	_test_all_classes()
+	_test_sprite_sheets()
 	_test_pathfinding()
 	_test_move_cancel()
 	_test_attack_and_throw()
@@ -62,6 +63,58 @@ func _test_all_classes() -> void:
 	_ok(warrior.tier_name(1) == "Fighter" and warrior.tier_name(6) == "Battle Master", "Warrior tier names")
 	var prinny := _load_class("prinny")
 	_ok(prinny.unique_evility_name == "Explosive Body", "Prinny unique evility")
+
+
+func _test_sprite_sheets() -> void:
+	print("-- sprite sheets --")
+	var full_color_ids: Array = SpriteSheet.BATCH1_FULL_COLOR
+	_ok(full_color_ids.size() == 6, "batch 1 lists 6 full-color starter classes")
+	var indexed_count := 0
+	var full_count := 0
+	for entry in ClassCatalog.CLASSES:
+		var class_id := String(entry.get("id", ""))
+		var front: Texture2D = load(SpriteSheet.front_path(class_id))
+		var back: Texture2D = load(SpriteSheet.back_path(class_id))
+		_ok(front != null and back != null, "%s loads front/back sheets" % class_id)
+		if front == null or back == null:
+			continue
+		_ok(SpriteSheet.texture_size(front) == Vector2i(SpriteSheet.SHEET_W, SpriteSheet.SHEET_H), "%s front is 480x1728" % class_id)
+		_ok(SpriteSheet.texture_size(back) == Vector2i(SpriteSheet.SHEET_W, SpriteSheet.SHEET_H), "%s back is 480x1728" % class_id)
+		var mode := SpriteSheet.resolve_color_mode(class_id, front)
+		if class_id in full_color_ids:
+			full_count += 1
+			_ok(SpriteSheet.declared_color_mode(class_id) == SpriteSheet.COLOR_FULL, "%s sheet.json declares full_color" % class_id)
+			_ok(mode == SpriteSheet.COLOR_FULL, "%s resolves as full_color" % class_id)
+			_ok(SpriteSheet.load_optional_normal(class_id, "front_dl") == null, "%s normal map stays optional/unset" % class_id)
+		else:
+			indexed_count += 1
+			_ok(mode == SpriteSheet.COLOR_INDEXED, "%s stays on indexed palette sheets" % class_id)
+	_ok(full_count == 6, "6 classes use full-color sheets")
+	_ok(indexed_count == 41, "41 classes keep placeholder indexed sheets")
+
+	# Missing sheet.json falls back to indexed unless the texture itself is full-color.
+	_ok(SpriteSheet.declared_color_mode("missing_class") == "", "missing sheet.json has no declared color mode")
+	var orc_front: Texture2D = load(SpriteSheet.front_path("orc"))
+	_ok(SpriteSheet.resolve_color_mode("missing_class", orc_front) == SpriteSheet.COLOR_INDEXED, "placeholder texture fallback stays indexed")
+	var warrior_front: Texture2D = load(SpriteSheet.front_path("warrior"))
+	_ok(SpriteSheet.resolve_color_mode("missing_class", warrior_front) == SpriteSheet.COLOR_FULL, "full-color texture fallback detects painted sheets")
+
+	var warrior := _load_class("warrior")
+	var unit_node := TacticalUnit.new()
+	root.add_child(unit_node)
+	unit_node.setup({"id": "u_warrior", "tier": 1, "team": 0, "display_name": "Warrior", "hp": 29, "max_hp": 29}, warrior)
+	_ok(unit_node.uses_full_color(), "Warrior unit uses full-color rendering")
+	_ok(unit_node.shader_path().ends_with("sprite_full_color.gdshader"), "Warrior bypasses palette_swap shader")
+	_ok(unit_node.sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST, "Warrior billboard uses nearest filtering")
+	unit_node.queue_free()
+
+	var orc := _load_class("orc")
+	var orc_node := TacticalUnit.new()
+	root.add_child(orc_node)
+	orc_node.setup({"id": "u_orc", "tier": 2, "team": 1, "display_name": "Orc", "hp": 30, "max_hp": 30}, orc)
+	_ok(not orc_node.uses_full_color(), "Orc placeholder stays indexed")
+	_ok(orc_node.shader_path().ends_with("palette_swap.gdshader"), "Orc still uses palette_swap shader")
+	orc_node.queue_free()
 
 
 func _make_battle() -> BattleState:
