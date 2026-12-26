@@ -13,6 +13,41 @@ const INDEXED_COLOR_LIMIT := 32
 const BATCH1_FULL_COLOR := [
 	"warrior", "valkyrie", "magician", "cleric", "archer", "prinny",
 ]
+const BATCH2_FULL_COLOR := [
+	"witch", "martial_artist", "fight_mistress", "clergy", "thief", "maid", "gunner",
+]
+const BATCH3_FULL_COLOR := [
+	"ninja", "lady_samurai", "armor_knight", "magic_knight",
+]
+const BATCH4_FULL_COLOR := [
+	"celestial_host", "celestial_hostess", "professor", "wrestler", "pirate",
+]
+const BATCH5_FULL_COLOR := [
+	"sage", "dark_knight", "kunoichi", "sorcerer", "asagi",
+]
+const BATCH6_FULL_COLOR := [
+	"imp", "orc", "rabbit", "fairy", "sludge",
+]
+const BATCH7_FULL_COLOR := [
+	"slumber_cat", "winged_warrior", "undead", "shroom", "flora_beast",
+]
+const BATCH8_FULL_COLOR := [
+	"felynn", "sea_angel", "succubus", "chimera", "nether_noble",
+]
+const BATCH9_FULL_COLOR := [
+	"bear", "dragon_king", "nine_tails", "twin_dragon", "horseman",
+]
+const FULL_COLOR_CLASSES := [
+	"warrior", "valkyrie", "magician", "cleric", "archer", "prinny",
+	"witch", "martial_artist", "fight_mistress", "clergy", "thief", "maid", "gunner",
+	"ninja", "lady_samurai", "armor_knight", "magic_knight",
+	"celestial_host", "celestial_hostess", "professor", "wrestler", "pirate",
+	"sage", "dark_knight", "kunoichi", "sorcerer", "asagi",
+	"imp", "orc", "rabbit", "fairy", "sludge",
+	"slumber_cat", "winged_warrior", "undead", "shroom", "flora_beast",
+	"felynn", "sea_angel", "succubus", "chimera", "nether_noble",
+	"bear", "dragon_king", "nine_tails", "twin_dragon", "horseman",
+]
 
 const UNIQUE_FULL_COLOR := [
 	"sol_badguy",
@@ -21,7 +56,7 @@ const UNIQUE_FULL_COLOR := [
 
 static func full_color_ids() -> Array:
 	var ids: Array = []
-	ids.append_array(BATCH1_FULL_COLOR)
+	ids.append_array(FULL_COLOR_CLASSES)
 	ids.append_array(UNIQUE_FULL_COLOR)
 	return ids
 

@@ -60,7 +60,7 @@ Quick buttons: **Spawn Sample Squad** and **Clear Units**. After selecting a uni
 | `scripts/arena/tactical_test_arena.gd` | Playable test arena loop |
 | `shaders/palette_swap.gdshader` | Indexed tier palette swap for placeholder sheets |
 | `shaders/sprite_full_color.gdshader` | Full-color billboard shader with tier tint and optional normals |
-| `assets/sprites/classes/` | 120×192 sheets; batch 1 painted art for 6 starter classes plus Unique `sol_badguy` |
+| `assets/sprites/classes/` | 120×192 sheets; painted art for all 47 standard classes plus Unique `sol_badguy` |
 | `assets/portraits/unique/` | Disgaea 5-style 2D portraits for Unique characters |
 | `docs/SPRITE_PIPELINE.md` | Drop-in contract for Pixel Art Designer |
 
@@ -72,4 +72,4 @@ Unique characters can use an optional `portrait_path`. Selecting Sol Badguy in t
 
 ## Sprites
 
-`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`, and Unique `sol_badguy` use full-color painted sheets. The other 41 generic classes still use procedurally generated indexed placeholders. See `docs/SPRITE_PIPELINE.md` for the drop-in layout, `color_mode` flag, and optional normal-map hook.
+All 47 standard classes — 26 humanoids and 21 monsters — plus Unique `sol_badguy` use full-color painted sheets. See `docs/SPRITE_PIPELINE.md` for the drop-in layout, `color_mode` flag, and optional normal-map hook.

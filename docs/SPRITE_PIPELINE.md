@@ -1,8 +1,8 @@
 # Sprite Pipeline Contract
 
-This document is the drop-in contract for final Disgaea 5-style pixel art. Placeholder sheets already live at `res://assets/sprites/classes/<class_id>/` and use the same layout the runtime expects.
+This document is the drop-in contract for final Disgaea 5-style pixel art. Painted sheets live at `res://assets/sprites/classes/<class_id>/` and use the same layout the runtime expects.
 
-Batch 1 (`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`) and Unique `sol_badguy` ship **full-color cel-shaded** sheets. The other 41 generic classes still use indexed placeholder art until their painted sheets arrive.
+Batch 1 (`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`), Batch 2 (`witch`, `martial_artist`, `fight_mistress`, `clergy`, `thief`, `maid`, `gunner`), Batch 3 (`ninja`, `lady_samurai`, `armor_knight`, `magic_knight`), Batch 4 (`celestial_host`, `celestial_hostess`, `professor`, `wrestler`, `pirate`), Batch 5 (`sage`, `dark_knight`, `kunoichi`, `sorcerer`, `asagi`), Batch 6 (`imp`, `orc`, `rabbit`, `fairy`, `sludge`), Batch 7 (`slumber_cat`, `winged_warrior`, `undead`, `shroom`, `flora_beast`), Batch 8 (`felynn`, `sea_angel`, `succubus`, `chimera`, `nether_noble`), Batch 9 (`bear`, `dragon_king`, `nine_tails`, `twin_dragon`, `horseman`), and Unique `sol_badguy` ship **full-color cel-shaded** sheets. All 47 standard classes — 26 humanoids and 21 monsters — plus the Unique class are painted.
 
 ## Folder layout
 
@@ -132,7 +132,7 @@ Each class stores **6 tier palettes**. A palette is five hex colors, in order:
 
 Outline, metal, white, and dark stay constant so silhouettes remain readable. Tier 1–6 names live on `UnitClassData.tier_names`.
 
-Indexed sheets remain the path for the 41 placeholder classes. `tools/generate_sprites.py` skips any class whose `sheet.json` already declares `"color_mode": "full_color"`.
+Indexed sheets remain available for any future class that still uses the source palette. `tools/generate_sprites.py` skips any class whose `sheet.json` already declares `"color_mode": "full_color"`.
 
 ## Optional sprite normal maps
 
@@ -168,7 +168,7 @@ Weapons may be drawn into the body sheet for the prototype. Final art can leave 
 6. Optionally add `front_dl_n.png` / `back_ul_n.png` normal maps with the same layout.
 7. Spawn the class in `TacticalTestArena` and rotate the camera with `Q`/`E` to confirm all four facings.
 
-Regenerate remaining placeholder sheets with:
+Regenerate indexed placeholder sheets for any class that is not yet marked `full_color` with:
 
 ```bash
 python3 tools/generate_sprites.py
@@ -178,4 +178,52 @@ Capture the batch-1 showcase from the arena with:
 
 ```bash
 godot --path . --script res://tools/capture_batch1_showcase.gd
+```
+
+Capture the batch-2 showcase from the arena with:
+
+```bash
+godot --path . --script res://tools/capture_batch2_showcase.gd
+```
+
+Capture the batch-3 showcase from the arena with:
+
+```bash
+godot --path . --script res://tools/capture_batch3_showcase.gd
+```
+
+Capture the batch-4 showcase from the arena with:
+
+```bash
+godot --path . --script res://tools/capture_batch4_showcase.gd
+```
+
+Capture the batch-5 showcase from the arena with:
+
+```bash
+godot --path . --script res://tools/capture_batch5_showcase.gd
+```
+
+Capture the batch-6 showcase from the arena with:
+
+```bash
+godot --path . --script res://tools/capture_batch6_showcase.gd
+```
+
+Capture the batch-7 showcase from the arena with:
+
+```bash
+godot --path . --script res://tools/capture_batch7_showcase.gd
+```
+
+Capture the batch-8 showcase from the arena with:
+
+```bash
+godot --path . --script res://tools/capture_batch8_showcase.gd
+```
+
+Capture the batch-9 showcase from the arena with:
+
+```bash
+godot --path . --script res://tools/capture_batch9_showcase.gd
 ```
