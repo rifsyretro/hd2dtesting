@@ -1,0 +1,48 @@
+{
+  "class_id": "sorcerer",
+  "cell_w": 120,
+  "cell_h": 192,
+  "columns": 4,
+  "rows": [
+    {
+      "name": "stand",
+      "frames": 1
+    },
+    {
+      "name": "idle",
+      "frames": 4
+    },
+    {
+      "name": "walk",
+      "frames": 4
+    },
+    {
+      "name": "dash",
+      "frames": 4
+    },
+    {
+      "name": "jump",
+      "frames": 4
+    },
+    {
+      "name": "damage",
+      "frames": 2
+    },
+    {
+      "name": "attack",
+      "frames": 4
+    },
+    {
+      "name": "lift",
+      "frames": 2
+    },
+    {
+      "name": "throw",
+      "frames": 4
+    }
+  ],
+  "directions": [
+    "front_dl",
+    "back_ul"
+  ]
+}
