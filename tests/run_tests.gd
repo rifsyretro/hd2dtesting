@@ -67,8 +67,12 @@ func _test_all_classes() -> void:
 
 func _test_sprite_sheets() -> void:
 	print("-- sprite sheets --")
-	var full_color_ids: Array = SpriteSheet.BATCH1_FULL_COLOR
-	_ok(full_color_ids.size() == 6, "batch 1 lists 6 full-color starter classes")
+	var batch1_ids: Array = SpriteSheet.BATCH1_FULL_COLOR
+	var batch2_ids: Array = SpriteSheet.BATCH2_FULL_COLOR
+	var full_color_ids: Array = SpriteSheet.FULL_COLOR_CLASSES
+	_ok(batch1_ids.size() == 6, "batch 1 lists 6 full-color starter classes")
+	_ok(batch2_ids.size() == 7, "batch 2 lists 7 full-color humanoid classes")
+	_ok(full_color_ids.size() == 13, "13 classes are registered as full-color")
 	var indexed_count := 0
 	var full_count := 0
 	for entry in ClassCatalog.CLASSES:
@@ -89,8 +93,8 @@ func _test_sprite_sheets() -> void:
 		else:
 			indexed_count += 1
 			_ok(mode == SpriteSheet.COLOR_INDEXED, "%s stays on indexed palette sheets" % class_id)
-	_ok(full_count == 6, "6 classes use full-color sheets")
-	_ok(indexed_count == 41, "41 classes keep placeholder indexed sheets")
+	_ok(full_count == 13, "13 classes use full-color sheets")
+	_ok(indexed_count == 34, "34 classes keep placeholder indexed sheets")
 
 	# Missing sheet.json falls back to indexed unless the texture itself is full-color.
 	_ok(SpriteSheet.declared_color_mode("missing_class") == "", "missing sheet.json has no declared color mode")
@@ -98,15 +102,28 @@ func _test_sprite_sheets() -> void:
 	_ok(SpriteSheet.resolve_color_mode("missing_class", orc_front) == SpriteSheet.COLOR_INDEXED, "placeholder texture fallback stays indexed")
 	var warrior_front: Texture2D = load(SpriteSheet.front_path("warrior"))
 	_ok(SpriteSheet.resolve_color_mode("missing_class", warrior_front) == SpriteSheet.COLOR_FULL, "full-color texture fallback detects painted sheets")
+	var witch_front: Texture2D = load(SpriteSheet.front_path("witch"))
+	_ok(SpriteSheet.resolve_color_mode("missing_class", witch_front) == SpriteSheet.COLOR_FULL, "batch 2 painted texture fallback detects full-color sheets")
 
-	var warrior := _load_class("warrior")
-	var unit_node := TacticalUnit.new()
-	root.add_child(unit_node)
-	unit_node.setup({"id": "u_warrior", "tier": 1, "team": 0, "display_name": "Warrior", "hp": 29, "max_hp": 29}, warrior)
-	_ok(unit_node.uses_full_color(), "Warrior unit uses full-color rendering")
-	_ok(unit_node.shader_path().ends_with("sprite_full_color.gdshader"), "Warrior bypasses palette_swap shader")
-	_ok(unit_node.sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST, "Warrior billboard uses nearest filtering")
-	unit_node.queue_free()
+	for class_id in full_color_ids:
+		var data := _load_class(String(class_id))
+		_ok(data != null, "%s class data exists for full-color unit setup" % class_id)
+		if data == null:
+			continue
+		var unit_node := TacticalUnit.new()
+		root.add_child(unit_node)
+		unit_node.setup({
+			"id": "u_%s" % class_id,
+			"tier": 1,
+			"team": 0,
+			"display_name": data.display_name,
+			"hp": data.hp,
+			"max_hp": data.hp,
+		}, data)
+		_ok(unit_node.uses_full_color(), "%s unit uses full-color rendering" % class_id)
+		_ok(unit_node.shader_path().ends_with("sprite_full_color.gdshader"), "%s uses sprite_full_color shader" % class_id)
+		_ok(unit_node.sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST, "%s billboard uses nearest filtering" % class_id)
+		unit_node.queue_free()
 
 	var orc := _load_class("orc")
 	var orc_node := TacticalUnit.new()
@@ -115,6 +132,14 @@ func _test_sprite_sheets() -> void:
 	_ok(not orc_node.uses_full_color(), "Orc placeholder stays indexed")
 	_ok(orc_node.shader_path().ends_with("palette_swap.gdshader"), "Orc still uses palette_swap shader")
 	orc_node.queue_free()
+
+	var ninja := _load_class("ninja")
+	var ninja_node := TacticalUnit.new()
+	root.add_child(ninja_node)
+	ninja_node.setup({"id": "u_ninja", "tier": 1, "team": 0, "display_name": "Ninja", "hp": ninja.hp, "max_hp": ninja.hp}, ninja)
+	_ok(not ninja_node.uses_full_color(), "Ninja placeholder stays indexed")
+	_ok(ninja_node.shader_path().ends_with("palette_swap.gdshader"), "Ninja still uses palette_swap shader")
+	ninja_node.queue_free()
 
 
 func _make_battle() -> BattleState:

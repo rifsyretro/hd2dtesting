@@ -13,6 +13,13 @@ const INDEXED_COLOR_LIMIT := 32
 const BATCH1_FULL_COLOR := [
 	"warrior", "valkyrie", "magician", "cleric", "archer", "prinny",
 ]
+const BATCH2_FULL_COLOR := [
+	"witch", "martial_artist", "fight_mistress", "clergy", "thief", "maid", "gunner",
+]
+const FULL_COLOR_CLASSES := [
+	"warrior", "valkyrie", "magician", "cleric", "archer", "prinny",
+	"witch", "martial_artist", "fight_mistress", "clergy", "thief", "maid", "gunner",
+]
 
 
 static func folder(class_id: String) -> String:
