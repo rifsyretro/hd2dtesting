@@ -25,12 +25,16 @@ const BATCH4_FULL_COLOR := [
 const BATCH5_FULL_COLOR := [
 	"sage", "dark_knight", "kunoichi", "sorcerer", "asagi",
 ]
+const BATCH6_FULL_COLOR := [
+	"imp", "orc", "rabbit", "fairy", "sludge",
+]
 const FULL_COLOR_CLASSES := [
 	"warrior", "valkyrie", "magician", "cleric", "archer", "prinny",
 	"witch", "martial_artist", "fight_mistress", "clergy", "thief", "maid", "gunner",
 	"ninja", "lady_samurai", "armor_knight", "magic_knight",
 	"celestial_host", "celestial_hostess", "professor", "wrestler", "pirate",
 	"sage", "dark_knight", "kunoichi", "sorcerer", "asagi",
+	"imp", "orc", "rabbit", "fairy", "sludge",
 ]
 
 
