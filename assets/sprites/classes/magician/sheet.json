@@ -44,5 +44,9 @@
   "directions": [
     "front_dl",
     "back_ul"
-  ]
+  ],
+  "color_mode": "full_color",
+  "filter": "nearest",
+  "normal_front_dl": "",
+  "normal_back_ul": ""
 }

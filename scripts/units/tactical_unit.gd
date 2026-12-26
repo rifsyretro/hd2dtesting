@@ -26,6 +26,8 @@ var anim_name: String = "idle"
 var anim_frame: int = 0
 var anim_time: float = 0.0
 var camera_yaw_steps: int = 0
+var color_mode: String = SpriteSheet.COLOR_INDEXED
+var tier: int = 1
 
 var sprite: Sprite3D
 var shadow: MeshInstance3D
@@ -35,15 +37,23 @@ var hp_label: Label3D
 
 var _front: Texture2D
 var _back: Texture2D
+var _front_n: Texture2D
+var _back_n: Texture2D
 var _mat: ShaderMaterial
 var _use_front: bool = true
+var _sheet_meta: Dictionary = {}
 
 
 func setup(unit: Dictionary, data: UnitClassData) -> void:
 	unit_id = String(unit["id"])
 	class_id = data.id
-	_front = load("res://assets/sprites/classes/%s/front_dl.png" % class_id)
-	_back = load("res://assets/sprites/classes/%s/back_ul.png" % class_id)
+	tier = int(unit.get("tier", 1))
+	_front = load(SpriteSheet.front_path(class_id))
+	_back = load(SpriteSheet.back_path(class_id))
+	_sheet_meta = SpriteSheet.load_meta(class_id)
+	color_mode = SpriteSheet.resolve_color_mode(class_id, _front)
+	_front_n = SpriteSheet.load_optional_normal(class_id, "front_dl", _sheet_meta)
+	_back_n = SpriteSheet.load_optional_normal(class_id, "back_ul", _sheet_meta)
 
 	sprite = Sprite3D.new()
 	sprite.texture = _front
@@ -55,12 +65,17 @@ func setup(unit: Dictionary, data: UnitClassData) -> void:
 	sprite.shaded = false
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sprite.region_enabled = true
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	add_child(sprite)
 
 	_mat = ShaderMaterial.new()
-	_mat.shader = load("res://shaders/palette_swap.gdshader")
-	_apply_palette(data, int(unit["tier"]), int(unit["team"]))
+	if color_mode == SpriteSheet.COLOR_FULL:
+		_mat.shader = load("res://shaders/sprite_full_color.gdshader")
+	else:
+		_mat.shader = load("res://shaders/palette_swap.gdshader")
+	_apply_tier_look(data, tier, int(unit["team"]))
 	_mat.set_shader_parameter("albedo_tex", _front)
+	_apply_normal_map()
 	sprite.material_override = _mat
 
 	shadow = MeshInstance3D.new()
@@ -109,17 +124,42 @@ func setup(unit: Dictionary, data: UnitClassData) -> void:
 	_apply_region()
 
 
-func _apply_palette(data: UnitClassData, tier: int, team: int) -> void:
-	var pal: Array = data.palette_for_tier(tier)
-	_mat.set_shader_parameter("pal_primary", Color(String(pal[0])))
-	_mat.set_shader_parameter("pal_secondary", Color(String(pal[1])))
-	_mat.set_shader_parameter("pal_accent", Color(String(pal[2])))
-	_mat.set_shader_parameter("pal_hair", Color(String(pal[3])))
-	_mat.set_shader_parameter("pal_skin", Color(String(pal[4])))
+func uses_full_color() -> bool:
+	return color_mode == SpriteSheet.COLOR_FULL
+
+
+func shader_path() -> String:
+	if _mat == null or _mat.shader == null:
+		return ""
+	return String(_mat.shader.resource_path)
+
+
+func _apply_tier_look(data: UnitClassData, unit_tier: int, team: int) -> void:
+	tier = unit_tier
+	if color_mode == SpriteSheet.COLOR_FULL:
+		_mat.set_shader_parameter("tier", clampi(unit_tier, 1, 6))
+	else:
+		var pal: Array = data.palette_for_tier(unit_tier)
+		_mat.set_shader_parameter("pal_primary", Color(String(pal[0])))
+		_mat.set_shader_parameter("pal_secondary", Color(String(pal[1])))
+		_mat.set_shader_parameter("pal_accent", Color(String(pal[2])))
+		_mat.set_shader_parameter("pal_hair", Color(String(pal[3])))
+		_mat.set_shader_parameter("pal_skin", Color(String(pal[4])))
 	if team == 1:
 		_mat.set_shader_parameter("team_tint", Color(1.0, 0.82, 0.82))
 	else:
 		_mat.set_shader_parameter("team_tint", Color(1, 1, 1))
+
+
+func _apply_normal_map() -> void:
+	if _mat == null:
+		return
+	var ntex: Texture2D = _front_n if _use_front else _back_n
+	if ntex:
+		_mat.set_shader_parameter("normal_texture", ntex)
+		_mat.set_shader_parameter("use_normal_map", true)
+	else:
+		_mat.set_shader_parameter("use_normal_map", false)
 
 
 func refresh_label(unit: Dictionary) -> void:
@@ -210,6 +250,7 @@ func _apply_facing() -> void:
 	sprite.texture = _front if _use_front else _back
 	if _mat:
 		_mat.set_shader_parameter("albedo_tex", sprite.texture)
+		_apply_normal_map()
 	_apply_region()
 
 
