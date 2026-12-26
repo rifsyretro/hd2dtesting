@@ -73,6 +73,7 @@ func _test_sprite_sheets() -> void:
 	var batch4_ids: Array = SpriteSheet.BATCH4_FULL_COLOR
 	var batch5_ids: Array = SpriteSheet.BATCH5_FULL_COLOR
 	var batch6_ids: Array = SpriteSheet.BATCH6_FULL_COLOR
+	var batch7_ids: Array = SpriteSheet.BATCH7_FULL_COLOR
 	var full_color_ids: Array = SpriteSheet.FULL_COLOR_CLASSES
 	_ok(batch1_ids.size() == 6, "batch 1 lists 6 full-color starter classes")
 	_ok(batch2_ids.size() == 7, "batch 2 lists 7 full-color humanoid classes")
@@ -80,7 +81,8 @@ func _test_sprite_sheets() -> void:
 	_ok(batch4_ids.size() == 5, "batch 4 lists 5 full-color humanoid classes")
 	_ok(batch5_ids.size() == 5, "batch 5 lists 5 full-color humanoid classes")
 	_ok(batch6_ids.size() == 5, "batch 6 lists 5 full-color monster classes")
-	_ok(full_color_ids.size() == 32, "32 classes are registered as full-color")
+	_ok(batch7_ids.size() == 5, "batch 7 lists 5 full-color monster classes")
+	_ok(full_color_ids.size() == 37, "37 classes are registered as full-color")
 	var indexed_count := 0
 	var full_count := 0
 	for entry in ClassCatalog.CLASSES:
@@ -101,8 +103,8 @@ func _test_sprite_sheets() -> void:
 		else:
 			indexed_count += 1
 			_ok(mode == SpriteSheet.COLOR_INDEXED, "%s stays on indexed palette sheets" % class_id)
-	_ok(full_count == 32, "32 classes use full-color sheets")
-	_ok(indexed_count == 15, "15 monster classes keep placeholder indexed sheets")
+	_ok(full_count == 37, "37 classes use full-color sheets")
+	_ok(indexed_count == 10, "10 monster classes keep placeholder indexed sheets")
 	var humanoid_full := 0
 	for entry in ClassCatalog.CLASSES:
 		var data := UnitClassData.from_dict(entry)
@@ -113,8 +115,8 @@ func _test_sprite_sheets() -> void:
 
 	# Missing sheet.json falls back to indexed unless the texture itself is full-color.
 	_ok(SpriteSheet.declared_color_mode("missing_class") == "", "missing sheet.json has no declared color mode")
-	var undead_front: Texture2D = load(SpriteSheet.front_path("undead"))
-	_ok(SpriteSheet.resolve_color_mode("missing_class", undead_front) == SpriteSheet.COLOR_INDEXED, "placeholder texture fallback stays indexed")
+	var felynn_front: Texture2D = load(SpriteSheet.front_path("felynn"))
+	_ok(SpriteSheet.resolve_color_mode("missing_class", felynn_front) == SpriteSheet.COLOR_INDEXED, "placeholder texture fallback stays indexed")
 	var warrior_front: Texture2D = load(SpriteSheet.front_path("warrior"))
 	_ok(SpriteSheet.resolve_color_mode("missing_class", warrior_front) == SpriteSheet.COLOR_FULL, "full-color texture fallback detects painted sheets")
 	var witch_front: Texture2D = load(SpriteSheet.front_path("witch"))
@@ -127,6 +129,8 @@ func _test_sprite_sheets() -> void:
 	_ok(SpriteSheet.resolve_color_mode("missing_class", asagi_front) == SpriteSheet.COLOR_FULL, "batch 5 painted texture fallback detects full-color sheets")
 	var orc_front: Texture2D = load(SpriteSheet.front_path("orc"))
 	_ok(SpriteSheet.resolve_color_mode("missing_class", orc_front) == SpriteSheet.COLOR_FULL, "batch 6 painted texture fallback detects full-color sheets")
+	var undead_front: Texture2D = load(SpriteSheet.front_path("undead"))
+	_ok(SpriteSheet.resolve_color_mode("missing_class", undead_front) == SpriteSheet.COLOR_FULL, "batch 7 painted texture fallback detects full-color sheets")
 
 	for class_id in full_color_ids:
 		var data := _load_class(String(class_id))
@@ -148,21 +152,21 @@ func _test_sprite_sheets() -> void:
 		_ok(unit_node.sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST, "%s billboard uses nearest filtering" % class_id)
 		unit_node.queue_free()
 
-	var undead := _load_class("undead")
-	var undead_node := TacticalUnit.new()
-	root.add_child(undead_node)
-	undead_node.setup({"id": "u_undead", "tier": 2, "team": 1, "display_name": "Undead", "hp": undead.hp, "max_hp": undead.hp}, undead)
-	_ok(not undead_node.uses_full_color(), "Undead placeholder stays indexed")
-	_ok(undead_node.shader_path().ends_with("palette_swap.gdshader"), "Undead still uses palette_swap shader")
-	undead_node.queue_free()
+	var felynn := _load_class("felynn")
+	var felynn_node := TacticalUnit.new()
+	root.add_child(felynn_node)
+	felynn_node.setup({"id": "u_felynn", "tier": 2, "team": 1, "display_name": "Felynn", "hp": felynn.hp, "max_hp": felynn.hp}, felynn)
+	_ok(not felynn_node.uses_full_color(), "Felynn placeholder stays indexed")
+	_ok(felynn_node.shader_path().ends_with("palette_swap.gdshader"), "Felynn still uses palette_swap shader")
+	felynn_node.queue_free()
 
-	var slumber_cat := _load_class("slumber_cat")
-	var cat_node := TacticalUnit.new()
-	root.add_child(cat_node)
-	cat_node.setup({"id": "u_slumber_cat", "tier": 1, "team": 1, "display_name": "Slumber Cat", "hp": slumber_cat.hp, "max_hp": slumber_cat.hp}, slumber_cat)
-	_ok(not cat_node.uses_full_color(), "Slumber Cat placeholder stays indexed")
-	_ok(cat_node.shader_path().ends_with("palette_swap.gdshader"), "Slumber Cat still uses palette_swap shader")
-	cat_node.queue_free()
+	var sea_angel := _load_class("sea_angel")
+	var sea_angel_node := TacticalUnit.new()
+	root.add_child(sea_angel_node)
+	sea_angel_node.setup({"id": "u_sea_angel", "tier": 1, "team": 1, "display_name": "Sea Angel", "hp": sea_angel.hp, "max_hp": sea_angel.hp}, sea_angel)
+	_ok(not sea_angel_node.uses_full_color(), "Sea Angel placeholder stays indexed")
+	_ok(sea_angel_node.shader_path().ends_with("palette_swap.gdshader"), "Sea Angel still uses palette_swap shader")
+	sea_angel_node.queue_free()
 
 
 func _make_battle() -> BattleState:
