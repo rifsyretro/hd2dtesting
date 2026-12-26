@@ -2,7 +2,7 @@
 
 This document is the drop-in contract for final Disgaea 5-style pixel art. Painted sheets live at `res://assets/sprites/classes/<class_id>/` and use the same layout the runtime expects.
 
-Batch 1 (`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`), Batch 2 (`witch`, `martial_artist`, `fight_mistress`, `clergy`, `thief`, `maid`, `gunner`), Batch 3 (`ninja`, `lady_samurai`, `armor_knight`, `magic_knight`), Batch 4 (`celestial_host`, `celestial_hostess`, `professor`, `wrestler`, `pirate`), Batch 5 (`sage`, `dark_knight`, `kunoichi`, `sorcerer`, `asagi`), Batch 6 (`imp`, `orc`, `rabbit`, `fairy`, `sludge`), Batch 7 (`slumber_cat`, `winged_warrior`, `undead`, `shroom`, `flora_beast`), Batch 8 (`felynn`, `sea_angel`, `succubus`, `chimera`, `nether_noble`), and Batch 9 (`bear`, `dragon_king`, `nine_tails`, `twin_dragon`, `horseman`) ship **full-color cel-shaded** sheets. All 47 standard classes — 26 humanoids and 21 monsters — are painted.
+Batch 1 (`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`), Batch 2 (`witch`, `martial_artist`, `fight_mistress`, `clergy`, `thief`, `maid`, `gunner`), Batch 3 (`ninja`, `lady_samurai`, `armor_knight`, `magic_knight`), Batch 4 (`celestial_host`, `celestial_hostess`, `professor`, `wrestler`, `pirate`), Batch 5 (`sage`, `dark_knight`, `kunoichi`, `sorcerer`, `asagi`), Batch 6 (`imp`, `orc`, `rabbit`, `fairy`, `sludge`), Batch 7 (`slumber_cat`, `winged_warrior`, `undead`, `shroom`, `flora_beast`), Batch 8 (`felynn`, `sea_angel`, `succubus`, `chimera`, `nether_noble`), Batch 9 (`bear`, `dragon_king`, `nine_tails`, `twin_dragon`, `horseman`), and Unique `sol_badguy` ship **full-color cel-shaded** sheets. All 47 standard classes — 26 humanoids and 21 monsters — plus the Unique class are painted.
 
 ## Folder layout
 
@@ -15,7 +15,9 @@ res://assets/sprites/classes/<class_id>/
   back_ul_n.png     # optional sprite normal map, same geometry as back_ul
 ```
 
-`class_id` values are snake_case roster ids: `warrior`, `valkyrie`, `magician`, `witch`, `martial_artist`, `fight_mistress`, `clergy`, `cleric`, `thief`, `maid`, `archer`, `gunner`, `ninja`, `lady_samurai`, `armor_knight`, `magic_knight`, `celestial_host`, `celestial_hostess`, `professor`, `wrestler`, `pirate`, `sage`, `dark_knight`, `kunoichi`, `sorcerer`, `asagi`, `prinny`, `imp`, `orc`, `rabbit`, `fairy`, `sludge`, `slumber_cat`, `winged_warrior`, `undead`, `shroom`, `flora_beast`, `felynn`, `sea_angel`, `succubus`, `chimera`, `nether_noble`, `bear`, `dragon_king`, `nine_tails`, `twin_dragon`, `horseman`.
+`class_id` values are snake_case roster ids: `warrior`, `valkyrie`, `magician`, `witch`, `martial_artist`, `fight_mistress`, `clergy`, `cleric`, `thief`, `maid`, `archer`, `gunner`, `ninja`, `lady_samurai`, `armor_knight`, `magic_knight`, `celestial_host`, `celestial_hostess`, `professor`, `wrestler`, `pirate`, `sage`, `dark_knight`, `kunoichi`, `sorcerer`, `asagi`, `prinny`, `imp`, `orc`, `rabbit`, `fairy`, `sludge`, `slumber_cat`, `winged_warrior`, `undead`, `shroom`, `flora_beast`, `felynn`, `sea_angel`, `succubus`, `chimera`, `nether_noble`, `bear`, `dragon_king`, `nine_tails`, `twin_dragon`, `horseman`, `sol_badguy`.
+
+Unique named characters also live under this sprite folder. Optional 2D portraits go in `res://assets/portraits/unique/<class_id>.png` and are referenced from `UnitClassData.portrait_path`.
 
 ## Cell and sheet geometry
 

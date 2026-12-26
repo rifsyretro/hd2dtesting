@@ -262,7 +262,7 @@ func _begin_attack() -> void:
 func _begin_lift() -> void:
 	var lifter := battle.get_unit(battle.selected_id)
 	if lifter.is_empty() or not bool(lifter.get("humanoid", false)):
-		hud.set_status("Only humanoids can Lift.")
+		hud.set_status("Only humanoid and Unique units can Lift.")
 		return
 	battle.mode = "lift"
 	grid.clear_highlights()

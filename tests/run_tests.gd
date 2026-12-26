@@ -9,10 +9,12 @@ var _passed: int = 0
 func _init() -> void:
 	print("=== HD-2D Disgaea tactical tests ===")
 	_test_all_classes()
+	_test_unique_classes()
 	_test_sprite_sheets()
 	_test_pathfinding()
 	_test_move_cancel()
 	_test_attack_and_throw()
+	_test_sol_badguy_sandbox()
 	print("Passed: %d  Failed: %d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -35,17 +37,20 @@ func _load_class(class_id: String) -> UnitClassData:
 
 func _test_all_classes() -> void:
 	print("-- class registry --")
-	_ok(ClassCatalog.CLASSES.size() == 47, "catalog contains 47 generic classes")
+	_ok(ClassCatalog.CLASSES.size() == 48, "catalog contains 48 classes")
 	var human := 0
 	var monster := 0
+	var unique := 0
 	var ids := {}
 	for entry in ClassCatalog.CLASSES:
 		var data := UnitClassData.from_dict(entry)
 		ids[data.id] = true
 		if data.is_humanoid():
 			human += 1
-		else:
+		elif data.is_monster():
 			monster += 1
+		elif data.is_unique():
+			unique += 1
 		_ok(data.id != "" and data.display_name != "", "%s has id/name" % data.id)
 		_ok(data.tier_names.size() == 6, "%s has 6 tier names" % data.id)
 		_ok(data.tier_palettes.size() == 6, "%s has 6 palettes" % data.id)
@@ -57,12 +62,46 @@ func _test_all_classes() -> void:
 			_ok(pal.size() >= 5, "%s palette has 5 swap colors" % data.id)
 	_ok(human == 26, "26 humanoid classes")
 	_ok(monster == 21, "21 monster classes")
-	_ok(ids.size() == 47, "all class ids unique")
+	_ok(unique == 1, "1 unique class")
+	_ok(ids.size() == 48, "all class ids unique")
 	var warrior := _load_class("warrior")
 	_ok(warrior.hp == 29 and warrior.atk == 15 and warrior.move_range == 4, "Warrior rank-1 matches Disgaea 5")
 	_ok(warrior.tier_name(1) == "Fighter" and warrior.tier_name(6) == "Battle Master", "Warrior tier names")
 	var prinny := _load_class("prinny")
 	_ok(prinny.unique_evility_name == "Explosive Body", "Prinny unique evility")
+
+
+func _test_unique_classes() -> void:
+	print("-- unique classes --")
+	_ok(UnitClassData.Category.UNIQUE == 2, "UNIQUE category enum is registered")
+	var sol := _load_class("sol_badguy")
+	_ok(sol != null, "Sol Badguy is registered")
+	if sol == null:
+		return
+	_ok(sol.is_unique() and not sol.is_humanoid() and not sol.is_monster(), "Sol Badguy is UNIQUE")
+	_ok(sol.category_name() == "UNIQUE", "Sol Badguy category name is UNIQUE")
+	_ok(sol.can_lift(), "Unique characters can Lift")
+	_ok(sol.display_name == "Sol Badguy", "Sol Badguy uses a single named identity")
+	_ok(sol.tier_name(1) == "Sol Badguy" and sol.tier_name(6) == "Sol Badguy", "Sol Badguy keeps one name across tiers")
+	_ok(sol.hp >= 36 and sol.atk >= 20 and sol.spd >= 16, "Sol Badguy has strong HP/ATK/SPD")
+	_ok(sol.move_range == 5 and sol.jump_height == 25 and sol.throw_range == 4, "Sol Badguy MV 5 / JM 25 / TH 4")
+	_ok(sol.weapon_forte.find("Sword") != -1 and sol.weapon_forte.find("Fist") != -1, "Sol Badguy has Sword/Fist affinities")
+	_ok(sol.portrait_path == "res://assets/portraits/unique/sol_badguy.png", "Sol Badguy portrait path is wired")
+	var portrait: Texture2D = load(sol.portrait_path)
+	_ok(portrait != null, "Sol Badguy portrait loads")
+	if portrait:
+		_ok(SpriteSheet.texture_size(portrait) == Vector2i(751, 1152), "Sol Badguy portrait is 751x1152")
+
+	var registry: Node = load("res://scripts/data/class_registry.gd").new()
+	registry.reload()
+	_ok(registry.count() == 48, "registry holds 48 classes")
+	_ok(registry.get_class_data("sol_badguy") != null, "registry returns Sol Badguy")
+	var unique_only: Array = registry.filter_classes("UNIQUE", "")
+	_ok(unique_only.size() == 1 and unique_only[0].id == "sol_badguy", "UNIQUE filter returns Sol Badguy")
+	_ok(registry.filter_classes("HUMANOID", "").size() == 26, "HUMANOID filter stays at 26")
+	_ok(registry.filter_classes("MONSTER", "").size() == 21, "MONSTER filter stays at 21")
+	_ok(registry.filter_classes("ALL", "sol").size() == 1, "search finds Sol Badguy")
+	registry.free()
 
 
 func _test_sprite_sheets() -> void:
@@ -76,7 +115,8 @@ func _test_sprite_sheets() -> void:
 	var batch7_ids: Array = SpriteSheet.BATCH7_FULL_COLOR
 	var batch8_ids: Array = SpriteSheet.BATCH8_FULL_COLOR
 	var batch9_ids: Array = SpriteSheet.BATCH9_FULL_COLOR
-	var full_color_ids: Array = SpriteSheet.FULL_COLOR_CLASSES
+	var unique_ids: Array = SpriteSheet.UNIQUE_FULL_COLOR
+	var full_color_ids: Array = SpriteSheet.full_color_ids()
 	_ok(batch1_ids.size() == 6, "batch 1 lists 6 full-color starter classes")
 	_ok(batch2_ids.size() == 7, "batch 2 lists 7 full-color humanoid classes")
 	_ok(batch3_ids.size() == 4, "batch 3 lists 4 full-color humanoid classes")
@@ -86,7 +126,9 @@ func _test_sprite_sheets() -> void:
 	_ok(batch7_ids.size() == 5, "batch 7 lists 5 full-color monster classes")
 	_ok(batch8_ids.size() == 5, "batch 8 lists 5 full-color monster classes")
 	_ok(batch9_ids.size() == 5, "batch 9 lists 5 full-color monster classes")
-	_ok(full_color_ids.size() == 47, "47 classes are registered as full-color")
+	_ok(SpriteSheet.FULL_COLOR_CLASSES.size() == 47, "47 standard classes are registered as full-color")
+	_ok(unique_ids.size() == 1 and unique_ids[0] == "sol_badguy", "Unique sol_badguy is registered as full-color")
+	_ok(full_color_ids.size() == 48, "48 classes are listed as full-color")
 	var indexed_count := 0
 	var full_count := 0
 	for entry in ClassCatalog.CLASSES:
@@ -107,20 +149,25 @@ func _test_sprite_sheets() -> void:
 		else:
 			indexed_count += 1
 			_ok(mode == SpriteSheet.COLOR_INDEXED, "%s stays on indexed palette sheets" % class_id)
-	_ok(full_count == 47, "47 classes use full-color sheets")
-	_ok(indexed_count == 0, "no standard classes remain on indexed placeholder sheets")
+	_ok(full_count == 48, "48 classes use full-color sheets")
+	_ok(indexed_count == 0, "no classes remain on indexed placeholder sheets")
 	var humanoid_full := 0
 	var monster_full := 0
+	var unique_full := 0
 	for entry in ClassCatalog.CLASSES:
 		var data := UnitClassData.from_dict(entry)
 		if data.is_humanoid():
 			humanoid_full += 1
 			_ok(data.id in full_color_ids, "%s humanoid is full-color" % data.id)
-		else:
+		elif data.is_monster():
 			monster_full += 1
 			_ok(data.id in full_color_ids, "%s monster is full-color" % data.id)
+		else:
+			unique_full += 1
+			_ok(data.id in full_color_ids, "%s unique is full-color" % data.id)
 	_ok(humanoid_full == 26, "all 26 humanoid classes are full-color")
 	_ok(monster_full == 21, "all 21 monster classes are full-color")
+	_ok(unique_full == 1, "the Unique class is full-color")
 
 	# Missing sheet.json falls back to indexed unless the texture itself is full-color.
 	_ok(SpriteSheet.declared_color_mode("missing_class") == "", "missing sheet.json has no declared color mode")
@@ -146,6 +193,8 @@ func _test_sprite_sheets() -> void:
 	_ok(SpriteSheet.resolve_color_mode("missing_class", felynn_front) == SpriteSheet.COLOR_FULL, "batch 8 painted texture fallback detects full-color sheets")
 	var bear_front: Texture2D = load(SpriteSheet.front_path("bear"))
 	_ok(SpriteSheet.resolve_color_mode("missing_class", bear_front) == SpriteSheet.COLOR_FULL, "batch 9 painted texture fallback detects full-color sheets")
+	var sol_front: Texture2D = load(SpriteSheet.front_path("sol_badguy"))
+	_ok(SpriteSheet.resolve_color_mode("missing_class", sol_front) == SpriteSheet.COLOR_FULL, "Unique painted texture fallback detects full-color sheets")
 
 	for class_id in full_color_ids:
 		var data := _load_class(String(class_id))
@@ -255,3 +304,62 @@ func _test_attack_and_throw() -> void:
 	var monster := b2.spawn_from_class(prinny, 1, 0, Vector2i(1, 1))
 	var other := b2.spawn_from_class(warrior, 1, 0, Vector2i(1, 2))
 	_ok(not b2.try_lift(monster["id"], other["id"]), "monsters cannot lift")
+
+
+func _test_sol_badguy_sandbox() -> void:
+	print("-- sol badguy sandbox --")
+	var sol := _load_class("sol_badguy")
+	_ok(sol != null, "sandbox can load Sol Badguy class data")
+	if sol == null:
+		return
+
+	var unit_node := TacticalUnit.new()
+	root.add_child(unit_node)
+	unit_node.setup({"id": "u_sol", "tier": 1, "team": 0, "display_name": "Sol Badguy", "hp": 38, "max_hp": 38}, sol)
+	_ok(unit_node.uses_full_color(), "Sol Badguy unit uses full-color rendering")
+	_ok(unit_node.shader_path().ends_with("sprite_full_color.gdshader"), "Sol Badguy bypasses palette_swap shader")
+	_ok(unit_node.sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST, "Sol Badguy billboard uses nearest filtering")
+	unit_node.play("walk")
+	_ok(unit_node.anim_name == "walk", "Sol Badguy can play walk")
+	unit_node.play("attack")
+	_ok(unit_node.anim_name == "attack", "Sol Badguy can play attack")
+	unit_node.play("lift")
+	_ok(unit_node.anim_name == "lift", "Sol Badguy can play lift")
+	unit_node.play("throw")
+	_ok(unit_node.anim_name == "throw", "Sol Badguy can play throw")
+	unit_node.face_world_delta(Vector3(-1, 0, 1))
+	_ok(unit_node.facing in ["SW", "SE", "NW", "NE"], "Sol Badguy updates directional facing")
+	unit_node.queue_free()
+
+	var b := _make_battle()
+	var spawned := b.spawn_from_class(sol, 1, 0, Vector2i(2, 2))
+	_ok(not spawned.is_empty(), "Sol Badguy spawns on the grid")
+	_ok(String(spawned.get("class_id", "")) == "sol_badguy", "spawned unit keeps sol_badguy id")
+	_ok(String(spawned.get("category", "")) == "UNIQUE", "spawned Sol Badguy is UNIQUE")
+	_ok(bool(spawned.get("humanoid", false)), "spawned Sol Badguy can Lift")
+	_ok(String(spawned.get("portrait_path", "")) == sol.portrait_path, "spawned Sol Badguy carries portrait path")
+	_ok(int(spawned.get("move_range", 0)) == 5, "spawned Sol Badguy has MV 5")
+
+	var reach := b.reachable_for(spawned["id"])
+	_ok(reach.has(Vector2i(2, 7)), "Sol Badguy MV 5 reaches 5 tiles away")
+	_ok(not reach.has(Vector2i(2, 8)), "Sol Badguy MV 5 cannot reach 6 tiles away")
+
+	var start: Vector2i = spawned["pos"]
+	_ok(b.try_move(spawned["id"], Vector2i(2, 5)), "Sol Badguy can BFS-move three tiles")
+	_ok(b.get_unit(spawned["id"])["pos"] == Vector2i(2, 5), "Sol Badguy arrived at destination")
+	_ok(b.cancel_move(spawned["id"]), "Sol Badguy Move-Cancel succeeds")
+	_ok(b.get_unit(spawned["id"])["pos"] == start, "Sol Badguy Move-Cancel restores start tile")
+
+	var dummy := b.spawn_from_class(_load_class("prinny"), 1, 1, Vector2i(2, 3))
+	_ok(b.try_lift(spawned["id"], dummy["id"]), "Sol Badguy lifts an adjacent unit")
+	var thrown := b.try_throw(spawned["id"], Vector2i(2, 6))
+	_ok(bool(thrown.get("ok", false)), "Sol Badguy throws within TH 4")
+
+	var b2 := _make_battle()
+	var attacker := b2.spawn_from_class(sol, 1, 0, Vector2i(3, 3))
+	var target := b2.spawn_from_class(_load_class("magician"), 1, 1, Vector2i(3, 4))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var result := b2.try_attack(attacker["id"], target["id"], rng)
+	_ok(bool(result.get("ok", false)), "Sol Badguy adjacent attack succeeds")
+	_ok(int(result.get("damage", 0)) >= 1, "Sol Badguy attack deals damage")

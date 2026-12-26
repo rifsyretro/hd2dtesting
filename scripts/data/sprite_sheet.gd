@@ -49,6 +49,17 @@ const FULL_COLOR_CLASSES := [
 	"bear", "dragon_king", "nine_tails", "twin_dragon", "horseman",
 ]
 
+const UNIQUE_FULL_COLOR := [
+	"sol_badguy",
+]
+
+
+static func full_color_ids() -> Array:
+	var ids: Array = []
+	ids.append_array(FULL_COLOR_CLASSES)
+	ids.append_array(UNIQUE_FULL_COLOR)
+	return ids
+
 
 static func folder(class_id: String) -> String:
 	return "res://assets/sprites/classes/%s" % class_id
