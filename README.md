@@ -60,7 +60,7 @@ Quick buttons: **Spawn Sample Squad** and **Clear Units**. After selecting a uni
 | `scripts/arena/tactical_test_arena.gd` | Playable test arena loop |
 | `shaders/palette_swap.gdshader` | Indexed tier palette swap for placeholder sheets |
 | `shaders/sprite_full_color.gdshader` | Full-color billboard shader with tier tint and optional normals |
-| `assets/sprites/classes/` | 120×192 sheets; painted art for 42 full-color classes |
+| `assets/sprites/classes/` | 120×192 sheets; painted art for all 47 full-color classes |
 | `docs/SPRITE_PIPELINE.md` | Drop-in contract for Pixel Art Designer |
 
 ## Roster
@@ -69,4 +69,4 @@ All **26 humanoid** and **21 monster** Disgaea 5 Complete generic classes are re
 
 ## Sprites
 
-All 26 humanoid classes plus `prinny`, `imp`, `orc`, `rabbit`, `fairy`, `sludge`, `slumber_cat`, `winged_warrior`, `undead`, `shroom`, `flora_beast`, `felynn`, `sea_angel`, `succubus`, `chimera`, and `nether_noble` use full-color painted sheets. The remaining 5 monster classes (`bear`, `dragon_king`, `nine_tails`, `twin_dragon`, `horseman`) still use procedurally generated indexed placeholders. See `docs/SPRITE_PIPELINE.md` for the drop-in layout, `color_mode` flag, and optional normal-map hook.
+All 47 standard classes — 26 humanoids and 21 monsters — use full-color painted sheets. See `docs/SPRITE_PIPELINE.md` for the drop-in layout, `color_mode` flag, and optional normal-map hook.

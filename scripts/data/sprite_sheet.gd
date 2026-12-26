@@ -34,6 +34,9 @@ const BATCH7_FULL_COLOR := [
 const BATCH8_FULL_COLOR := [
 	"felynn", "sea_angel", "succubus", "chimera", "nether_noble",
 ]
+const BATCH9_FULL_COLOR := [
+	"bear", "dragon_king", "nine_tails", "twin_dragon", "horseman",
+]
 const FULL_COLOR_CLASSES := [
 	"warrior", "valkyrie", "magician", "cleric", "archer", "prinny",
 	"witch", "martial_artist", "fight_mistress", "clergy", "thief", "maid", "gunner",
@@ -43,6 +46,7 @@ const FULL_COLOR_CLASSES := [
 	"imp", "orc", "rabbit", "fairy", "sludge",
 	"slumber_cat", "winged_warrior", "undead", "shroom", "flora_beast",
 	"felynn", "sea_angel", "succubus", "chimera", "nether_noble",
+	"bear", "dragon_king", "nine_tails", "twin_dragon", "horseman",
 ]
 
 

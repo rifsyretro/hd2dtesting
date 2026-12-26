@@ -75,6 +75,7 @@ func _test_sprite_sheets() -> void:
 	var batch6_ids: Array = SpriteSheet.BATCH6_FULL_COLOR
 	var batch7_ids: Array = SpriteSheet.BATCH7_FULL_COLOR
 	var batch8_ids: Array = SpriteSheet.BATCH8_FULL_COLOR
+	var batch9_ids: Array = SpriteSheet.BATCH9_FULL_COLOR
 	var full_color_ids: Array = SpriteSheet.FULL_COLOR_CLASSES
 	_ok(batch1_ids.size() == 6, "batch 1 lists 6 full-color starter classes")
 	_ok(batch2_ids.size() == 7, "batch 2 lists 7 full-color humanoid classes")
@@ -84,7 +85,8 @@ func _test_sprite_sheets() -> void:
 	_ok(batch6_ids.size() == 5, "batch 6 lists 5 full-color monster classes")
 	_ok(batch7_ids.size() == 5, "batch 7 lists 5 full-color monster classes")
 	_ok(batch8_ids.size() == 5, "batch 8 lists 5 full-color monster classes")
-	_ok(full_color_ids.size() == 42, "42 classes are registered as full-color")
+	_ok(batch9_ids.size() == 5, "batch 9 lists 5 full-color monster classes")
+	_ok(full_color_ids.size() == 47, "47 classes are registered as full-color")
 	var indexed_count := 0
 	var full_count := 0
 	for entry in ClassCatalog.CLASSES:
@@ -105,20 +107,27 @@ func _test_sprite_sheets() -> void:
 		else:
 			indexed_count += 1
 			_ok(mode == SpriteSheet.COLOR_INDEXED, "%s stays on indexed palette sheets" % class_id)
-	_ok(full_count == 42, "42 classes use full-color sheets")
-	_ok(indexed_count == 5, "5 monster classes keep placeholder indexed sheets")
+	_ok(full_count == 47, "47 classes use full-color sheets")
+	_ok(indexed_count == 0, "no standard classes remain on indexed placeholder sheets")
 	var humanoid_full := 0
+	var monster_full := 0
 	for entry in ClassCatalog.CLASSES:
 		var data := UnitClassData.from_dict(entry)
 		if data.is_humanoid():
 			humanoid_full += 1
 			_ok(data.id in full_color_ids, "%s humanoid is full-color" % data.id)
+		else:
+			monster_full += 1
+			_ok(data.id in full_color_ids, "%s monster is full-color" % data.id)
 	_ok(humanoid_full == 26, "all 26 humanoid classes are full-color")
+	_ok(monster_full == 21, "all 21 monster classes are full-color")
 
 	# Missing sheet.json falls back to indexed unless the texture itself is full-color.
 	_ok(SpriteSheet.declared_color_mode("missing_class") == "", "missing sheet.json has no declared color mode")
-	var bear_front: Texture2D = load(SpriteSheet.front_path("bear"))
-	_ok(SpriteSheet.resolve_color_mode("missing_class", bear_front) == SpriteSheet.COLOR_INDEXED, "placeholder texture fallback stays indexed")
+	var indexed_image := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	indexed_image.fill(Color(0.2, 0.4, 0.8, 1.0))
+	var indexed_tex := ImageTexture.create_from_image(indexed_image)
+	_ok(SpriteSheet.resolve_color_mode("missing_class", indexed_tex) == SpriteSheet.COLOR_INDEXED, "low-color texture fallback stays indexed")
 	var warrior_front: Texture2D = load(SpriteSheet.front_path("warrior"))
 	_ok(SpriteSheet.resolve_color_mode("missing_class", warrior_front) == SpriteSheet.COLOR_FULL, "full-color texture fallback detects painted sheets")
 	var witch_front: Texture2D = load(SpriteSheet.front_path("witch"))
@@ -135,6 +144,8 @@ func _test_sprite_sheets() -> void:
 	_ok(SpriteSheet.resolve_color_mode("missing_class", undead_front) == SpriteSheet.COLOR_FULL, "batch 7 painted texture fallback detects full-color sheets")
 	var felynn_front: Texture2D = load(SpriteSheet.front_path("felynn"))
 	_ok(SpriteSheet.resolve_color_mode("missing_class", felynn_front) == SpriteSheet.COLOR_FULL, "batch 8 painted texture fallback detects full-color sheets")
+	var bear_front: Texture2D = load(SpriteSheet.front_path("bear"))
+	_ok(SpriteSheet.resolve_color_mode("missing_class", bear_front) == SpriteSheet.COLOR_FULL, "batch 9 painted texture fallback detects full-color sheets")
 
 	for class_id in full_color_ids:
 		var data := _load_class(String(class_id))
@@ -155,22 +166,6 @@ func _test_sprite_sheets() -> void:
 		_ok(unit_node.shader_path().ends_with("sprite_full_color.gdshader"), "%s uses sprite_full_color shader" % class_id)
 		_ok(unit_node.sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST, "%s billboard uses nearest filtering" % class_id)
 		unit_node.queue_free()
-
-	var bear := _load_class("bear")
-	var bear_node := TacticalUnit.new()
-	root.add_child(bear_node)
-	bear_node.setup({"id": "u_bear", "tier": 2, "team": 1, "display_name": "Bear", "hp": bear.hp, "max_hp": bear.hp}, bear)
-	_ok(not bear_node.uses_full_color(), "Bear placeholder stays indexed")
-	_ok(bear_node.shader_path().ends_with("palette_swap.gdshader"), "Bear still uses palette_swap shader")
-	bear_node.queue_free()
-
-	var horseman := _load_class("horseman")
-	var horseman_node := TacticalUnit.new()
-	root.add_child(horseman_node)
-	horseman_node.setup({"id": "u_horseman", "tier": 1, "team": 1, "display_name": "Horseman", "hp": horseman.hp, "max_hp": horseman.hp}, horseman)
-	_ok(not horseman_node.uses_full_color(), "Horseman placeholder stays indexed")
-	_ok(horseman_node.shader_path().ends_with("palette_swap.gdshader"), "Horseman still uses palette_swap shader")
-	horseman_node.queue_free()
 
 
 func _make_battle() -> BattleState:
