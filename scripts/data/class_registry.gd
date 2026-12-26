@@ -1,6 +1,6 @@
 extends Node
 
-## Autoload that materializes UnitClassData resources for every generic class.
+## Autoload that materializes UnitClassData resources for every roster class.
 
 var _by_id: Dictionary = {}
 var _all: Array[UnitClassData] = []
@@ -41,7 +41,9 @@ func filter_classes(category: String, query: String) -> Array[UnitClassData]:
 	for data in all_classes():
 		if category == "HUMANOID" and not data.is_humanoid():
 			continue
-		if category == "MONSTER" and data.is_humanoid():
+		if category == "MONSTER" and not data.is_monster():
+			continue
+		if category == "UNIQUE" and not data.is_unique():
 			continue
 		if q != "" and data.display_name.to_lower().find(q) == -1 and data.id.find(q) == -1:
 			continue

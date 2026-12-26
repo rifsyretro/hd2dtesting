@@ -1,7 +1,7 @@
 class_name UnitClassData
 extends Resource
 
-enum Category { HUMANOID, MONSTER }
+enum Category { HUMANOID, MONSTER, UNIQUE }
 
 @export var id: String = ""
 @export var display_name: String = ""
@@ -27,15 +27,38 @@ enum Category { HUMANOID, MONSTER }
 @export var unique_evility_name: String = ""
 @export var unique_evility_desc: String = ""
 @export var flying: bool = false
+@export var portrait_path: String = ""
 @export var tier_stats: Array = []
 
 
 func category_name() -> String:
-	return "HUMANOID" if category == Category.HUMANOID else "MONSTER"
+	match category:
+		Category.MONSTER:
+			return "MONSTER"
+		Category.UNIQUE:
+			return "UNIQUE"
+		_:
+			return "HUMANOID"
 
 
 func is_humanoid() -> bool:
 	return category == Category.HUMANOID
+
+
+func is_unique() -> bool:
+	return category == Category.UNIQUE
+
+
+func is_monster() -> bool:
+	return category == Category.MONSTER
+
+
+func can_lift() -> bool:
+	return category != Category.MONSTER
+
+
+func has_portrait() -> bool:
+	return portrait_path.strip_edges() != ""
 
 
 func tier_name(tier: int) -> String:
@@ -63,11 +86,21 @@ func stats_for_tier(tier: int) -> Dictionary:
 	}
 
 
+static func category_from_string(value: String) -> Category:
+	match value.strip_edges().to_upper():
+		"MONSTER":
+			return Category.MONSTER
+		"UNIQUE":
+			return Category.UNIQUE
+		_:
+			return Category.HUMANOID
+
+
 static func from_dict(data: Dictionary) -> UnitClassData:
 	var res := UnitClassData.new()
 	res.id = String(data.get("id", ""))
 	res.display_name = String(data.get("display_name", ""))
-	res.category = Category.HUMANOID if String(data.get("category", "HUMANOID")) == "HUMANOID" else Category.MONSTER
+	res.category = category_from_string(String(data.get("category", "HUMANOID")))
 	res.role_summary = String(data.get("role_summary", ""))
 	res.tier_names = PackedStringArray(data.get("tier_names", []))
 	res.tier_palettes = data.get("tier_palettes", [])
@@ -89,5 +122,6 @@ static func from_dict(data: Dictionary) -> UnitClassData:
 	res.unique_evility_name = String(data.get("unique_evility_name", ""))
 	res.unique_evility_desc = String(data.get("unique_evility_desc", ""))
 	res.flying = bool(data.get("flying", false))
+	res.portrait_path = String(data.get("portrait_path", ""))
 	res.tier_stats = data.get("tier_stats", [])
 	return res

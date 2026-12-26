@@ -24,6 +24,7 @@ var _search: LineEdit
 var _tier: OptionButton
 var _team: OptionButton
 var _stat_card: RichTextLabel
+var _portrait: TextureRect
 var _status: Label
 var _phase: Label
 var _action_box: HBoxContainer
@@ -50,7 +51,7 @@ func _build() -> void:
 	_side.set_anchors_preset(Control.PRESET_LEFT_WIDE)
 	_side.offset_left = 12
 	_side.offset_top = 12
-	_side.offset_right = 352
+	_side.offset_right = 372
 	_side.offset_bottom = -12
 	_side.mouse_filter = Control.MOUSE_FILTER_STOP
 	var style := StyleBoxFlat.new()
@@ -78,7 +79,7 @@ func _build() -> void:
 	var header := HBoxContainer.new()
 	v.add_child(header)
 	var title := Label.new()
-	title.text = "Disgaea 5 Generic Roster"
+	title.text = "Disgaea 5 Roster"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	var collapse_btn := Button.new()
@@ -88,7 +89,7 @@ func _build() -> void:
 
 	var filters := HBoxContainer.new()
 	v.add_child(filters)
-	for pair in [["All", "ALL"], ["Humanoid", "HUMANOID"], ["Monster", "MONSTER"]]:
+	for pair in [["All", "ALL"], ["Humanoid", "HUMANOID"], ["Monster", "MONSTER"], ["Unique", "UNIQUE"]]:
 		var b := Button.new()
 		b.text = pair[0]
 		b.pressed.connect(_on_filter.bind(pair[1]))
@@ -143,6 +144,15 @@ func _build() -> void:
 	clear.pressed.connect(func(): clear_units_requested.emit())
 	v.add_child(clear)
 
+	_portrait = TextureRect.new()
+	_portrait.custom_minimum_size = Vector2(0, 168)
+	_portrait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_portrait.visible = false
+	v.add_child(_portrait)
+
 	_stat_card = RichTextLabel.new()
 	_stat_card.custom_minimum_size = Vector2(300, 200)
 	_stat_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -168,20 +178,20 @@ func _build() -> void:
 	_phase.text = "Player Phase"
 	_phase.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_phase)
-	_phase.position = Vector2(370, 16)
+	_phase.position = Vector2(390, 16)
 
 	_status = Label.new()
 	_status.text = "Select a class, then click a tile to spawn."
 	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_status)
-	_status.position = Vector2(370, 42)
+	_status.position = Vector2(390, 42)
 
 	_hint = Label.new()
 	_hint.text = "Q/E rotate  |  WASD pan  |  Wheel zoom  |  RMB/Esc cancel move  |  Click unit to inspect"
 	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_hint)
 	_hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_hint.offset_left = 370
+	_hint.offset_left = 390
 	_hint.offset_top = -36
 	_hint.offset_right = 1200
 	_hint.offset_bottom = -12
@@ -230,6 +240,7 @@ func _on_class_selected(index: int) -> void:
 
 func show_class_preview(data: UnitClassData, tier: int) -> void:
 	var stats := data.stats_for_tier(tier)
+	_show_portrait(data.portrait_path)
 	_stat_card.text = _format_card(data.display_name, data.tier_name(tier), data.category_name(), stats, data, "")
 
 
@@ -244,6 +255,7 @@ func show_unit_card(unit: Dictionary) -> void:
 		int(unit.get("hp", 0)), int(unit.get("max_hp", 0)),
 		"Player" if int(unit.get("team", 0)) == 0 else "Enemy"
 	]
+	_show_portrait(String(unit.get("portrait_path", "")))
 	_stat_card.text = "[b]%s[/b]  %s\n%s  |  %s\n%s\nHP %s  SP %s\nATK %s  DEF %s  INT %s  RES %s\nHIT %s  SPD %s\nMV %s  JM %s  TH %s\nWeapon: %s   Range %s\nEvility: [b]%s[/b]\n%s" % [
 		unit.get("display_name", ""), unit.get("tier_name", ""),
 		unit.get("category", ""), extra,
@@ -253,6 +265,28 @@ func show_unit_card(unit: Dictionary) -> void:
 		unit.get("weapon_forte", ""), unit.get("attack_range", 1),
 		unit.get("evility_name", ""), unit.get("evility_desc", ""),
 	]
+
+
+func portrait_visible() -> bool:
+	return _portrait != null and _portrait.visible and _portrait.texture != null
+
+
+func current_portrait_path() -> String:
+	if _portrait == null or _portrait.texture == null:
+		return ""
+	return String(_portrait.texture.resource_path)
+
+
+func _show_portrait(path: String) -> void:
+	if _portrait == null:
+		return
+	var cleaned := path.strip_edges()
+	if cleaned == "" or not ResourceLoader.exists(cleaned):
+		_portrait.texture = null
+		_portrait.visible = false
+		return
+	_portrait.texture = load(cleaned)
+	_portrait.visible = _portrait.texture != null
 
 
 func _format_card(name: String, tier_name: String, category: String, stats: Dictionary, data: UnitClassData, extra: String) -> String:

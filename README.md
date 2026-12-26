@@ -30,7 +30,7 @@ godot --headless --path . --script res://tests/run_tests.gd
 | Q / E | Rotate the tactical camera 90° |
 | WASD / Arrow keys | Pan the camera |
 | Mouse wheel | Zoom |
-| Side panel | Filter/search all 47 generic classes, pick Tier 1–6 and Team, spawn |
+| Side panel | Filter/search Humanoid, Monster, and Unique classes, pick Tier 1–6 and Team, spawn |
 
 Quick buttons: **Spawn Sample Squad** and **Clear Units**. After selecting a unit, use **Move**, **Attack**, **Lift**, **Wait**, or **End Phase**.
 
@@ -41,15 +41,15 @@ Quick buttons: **Spawn Sample Squad** and **Clear Units**. After selecting a uni
 - Hover a reachable tile for a path preview. Movement uses walk cycles and elevation hop arcs.
 - Moving does not lock the turn. Cancel snaps the unit back to its pre-move tile until it attacks, throws, or waits.
 - Attack uses weapon range and a simple Disgaea-like damage formula with floating numbers.
-- Humanoids can lift an adjacent unit and throw them up to **TH** tiles in cardinal directions. Thrown Prinnies explode.
+- Humanoids and Unique characters can lift an adjacent unit and throw them up to **TH** tiles in cardinal directions. Thrown Prinnies explode.
 
 ## Architecture
 
 | Path | Role |
 | --- | --- |
 | `scripts/data/unit_class_data.gd` | `UnitClassData` resource |
-| `scripts/data/class_catalog.gd` | All 47 generic classes, authentic rank stats, 6 tiers, palettes, evilities |
-| `scripts/data/class_registry.gd` | Autoload registry and roster filters |
+| `scripts/data/class_catalog.gd` | 47 generic classes plus Unique characters, rank stats, 6 tiers, palettes, evilities |
+| `scripts/data/class_registry.gd` | Autoload registry and roster filters (All / Humanoid / Monster / Unique) |
 | `scripts/grid/pathfinder.gd` | 4-direction BFS with MV / JM / occupancy |
 | `scripts/grid/tactical_grid.gd` | 3D tile blocks, picking, highlights, Geo markers |
 | `scripts/combat/battle_state.gd` | Headless battle state used by the arena and tests |
@@ -60,13 +60,16 @@ Quick buttons: **Spawn Sample Squad** and **Clear Units**. After selecting a uni
 | `scripts/arena/tactical_test_arena.gd` | Playable test arena loop |
 | `shaders/palette_swap.gdshader` | Indexed tier palette swap for placeholder sheets |
 | `shaders/sprite_full_color.gdshader` | Full-color billboard shader with tier tint and optional normals |
-| `assets/sprites/classes/` | 120×192 sheets; batch 1 painted art for 6 starter classes |
+| `assets/sprites/classes/` | 120×192 sheets; batch 1 painted art for 6 starter classes plus Unique `sol_badguy` |
+| `assets/portraits/unique/` | Disgaea 5-style 2D portraits for Unique characters |
 | `docs/SPRITE_PIPELINE.md` | Drop-in contract for Pixel Art Designer |
 
 ## Roster
 
-All **26 humanoid** and **21 monster** Disgaea 5 Complete generic classes are registered, including DLC humanoids Celestial Hostess, Kunoichi, and Sorcerer. Rank-1 HP/SP/ATK/DEF/INT/RES/HIT/SPD, MV, JM, TH, counter, and crit values follow Disgaea 5 class data. Higher tiers use the authentic tier names and per-tier base stats.
+All **26 humanoid** and **21 monster** Disgaea 5 Complete generic classes are registered, including DLC humanoids Celestial Hostess, Kunoichi, and Sorcerer. A third **Unique Class** category holds named characters; **Sol Badguy** (`sol_badguy`) is the first playable Unique. Rank-1 HP/SP/ATK/DEF/INT/RES/HIT/SPD, MV, JM, TH, counter, and crit values for generics follow Disgaea 5 class data. Higher tiers use the authentic tier names and per-tier base stats.
+
+Unique characters can use an optional `portrait_path`. Selecting Sol Badguy in the arena shows his Disgaea 5-style 2D portrait on the HUD card.
 
 ## Sprites
 
-`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, and `prinny` use full-color painted sheets. The other 41 classes still use procedurally generated indexed placeholders. See `docs/SPRITE_PIPELINE.md` for the drop-in layout, `color_mode` flag, and optional normal-map hook.
+`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`, and Unique `sol_badguy` use full-color painted sheets. The other 41 generic classes still use procedurally generated indexed placeholders. See `docs/SPRITE_PIPELINE.md` for the drop-in layout, `color_mode` flag, and optional normal-map hook.

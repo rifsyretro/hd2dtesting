@@ -1,8 +1,8 @@
 class_name ClassCatalog
 extends RefCounted
 
-## Data-driven registry of all 47 Disgaea 5 Complete generic classes.
-## Rank-1 base stats, movement, and six tier names/stats are sourced from Disgaea 5.
+## Data-driven registry of the playable roster: 47 Disgaea 5 Complete generic
+## classes plus Unique named characters. Rank-1 generic stats follow Disgaea 5.
 
 const CLASSES: Array[Dictionary] = [
 	{
@@ -1178,6 +1178,32 @@ const CLASSES: Array[Dictionary] = [
 			{"hp": 31, "sp": 13, "atk": 22, "def": 26, "int_stat": 11, "res": 13, "hit": 21, "spd": 11, "critical_rate": 8},
 			{"hp": 33, "sp": 14, "atk": 24, "def": 28, "int_stat": 12, "res": 14, "hit": 23, "spd": 12, "critical_rate": 9},
 			{"hp": 35, "sp": 15, "atk": 26, "def": 30, "int_stat": 13, "res": 15, "hit": 25, "spd": 13, "critical_rate": 9},
+		],
+	},
+	{
+		"id": "sol_badguy",
+		"display_name": "Sol Badguy",
+		"category": "UNIQUE",
+		"role_summary": "Named Unique brawler with heavy HP, ATK, and SPD. Sword and fist specialist.",
+		"tier_names": ["Sol Badguy", "Sol Badguy", "Sol Badguy", "Sol Badguy", "Sol Badguy", "Sol Badguy"],
+		"tier_palettes": [["#a82828", "#d8dae0", "#e5b84b", "#4b2e1e", "#d89c6a"], ["#b43030", "#e0e2e8", "#e8c05a", "#43281a", "#d89c6a"], ["#c03838", "#e8eaef", "#ecc468", "#3b2216", "#dea474"], ["#cc4040", "#f0f2f6", "#f0c874", "#331c12", "#e4ac7c"], ["#d84848", "#f8f8fc", "#f4d080", "#2b160e", "#eab484"], ["#e45050", "#ffffff", "#f8d88c", "#23100a", "#f0bc8c"]],
+		"hp": 38, "sp": 12, "atk": 22, "def": 16,
+		"int_stat": 10, "res": 12, "hit": 16, "spd": 18,
+		"move_range": 5, "jump_height": 25, "throw_range": 4,
+		"counter_count": 3, "critical_rate": 8,
+		"attack_range": 1, "weapon_range_base": 1,
+		"weapon_forte": "Sword / Fist",
+		"unique_evility_name": "Flame of Corruption",
+		"unique_evility_desc": "Increase ATK by 20% while HP is at or below 50%.",
+		"flying": false,
+		"portrait_path": "res://assets/portraits/unique/sol_badguy.png",
+		"tier_stats": [
+			{"hp": 38, "sp": 12, "atk": 22, "def": 16, "int_stat": 10, "res": 12, "hit": 16, "spd": 18, "critical_rate": 8},
+			{"hp": 41, "sp": 13, "atk": 24, "def": 17, "int_stat": 11, "res": 13, "hit": 17, "spd": 19, "critical_rate": 8},
+			{"hp": 44, "sp": 14, "atk": 26, "def": 18, "int_stat": 12, "res": 14, "hit": 18, "spd": 20, "critical_rate": 9},
+			{"hp": 47, "sp": 15, "atk": 28, "def": 19, "int_stat": 13, "res": 15, "hit": 19, "spd": 21, "critical_rate": 9},
+			{"hp": 50, "sp": 16, "atk": 30, "def": 20, "int_stat": 14, "res": 16, "hit": 20, "spd": 22, "critical_rate": 10},
+			{"hp": 53, "sp": 17, "atk": 32, "def": 21, "int_stat": 15, "res": 17, "hit": 21, "spd": 23, "critical_rate": 10},
 		],
 	},
 ]
