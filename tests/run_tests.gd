@@ -70,11 +70,13 @@ func _test_sprite_sheets() -> void:
 	var batch1_ids: Array = SpriteSheet.BATCH1_FULL_COLOR
 	var batch2_ids: Array = SpriteSheet.BATCH2_FULL_COLOR
 	var batch3_ids: Array = SpriteSheet.BATCH3_FULL_COLOR
+	var batch4_ids: Array = SpriteSheet.BATCH4_FULL_COLOR
 	var full_color_ids: Array = SpriteSheet.FULL_COLOR_CLASSES
 	_ok(batch1_ids.size() == 6, "batch 1 lists 6 full-color starter classes")
 	_ok(batch2_ids.size() == 7, "batch 2 lists 7 full-color humanoid classes")
 	_ok(batch3_ids.size() == 4, "batch 3 lists 4 full-color humanoid classes")
-	_ok(full_color_ids.size() == 17, "17 classes are registered as full-color")
+	_ok(batch4_ids.size() == 5, "batch 4 lists 5 full-color humanoid classes")
+	_ok(full_color_ids.size() == 22, "22 classes are registered as full-color")
 	var indexed_count := 0
 	var full_count := 0
 	for entry in ClassCatalog.CLASSES:
@@ -95,8 +97,8 @@ func _test_sprite_sheets() -> void:
 		else:
 			indexed_count += 1
 			_ok(mode == SpriteSheet.COLOR_INDEXED, "%s stays on indexed palette sheets" % class_id)
-	_ok(full_count == 17, "17 classes use full-color sheets")
-	_ok(indexed_count == 30, "30 classes keep placeholder indexed sheets")
+	_ok(full_count == 22, "22 classes use full-color sheets")
+	_ok(indexed_count == 25, "25 classes keep placeholder indexed sheets")
 
 	# Missing sheet.json falls back to indexed unless the texture itself is full-color.
 	_ok(SpriteSheet.declared_color_mode("missing_class") == "", "missing sheet.json has no declared color mode")
@@ -108,6 +110,8 @@ func _test_sprite_sheets() -> void:
 	_ok(SpriteSheet.resolve_color_mode("missing_class", witch_front) == SpriteSheet.COLOR_FULL, "batch 2 painted texture fallback detects full-color sheets")
 	var ninja_front: Texture2D = load(SpriteSheet.front_path("ninja"))
 	_ok(SpriteSheet.resolve_color_mode("missing_class", ninja_front) == SpriteSheet.COLOR_FULL, "batch 3 painted texture fallback detects full-color sheets")
+	var pirate_front: Texture2D = load(SpriteSheet.front_path("pirate"))
+	_ok(SpriteSheet.resolve_color_mode("missing_class", pirate_front) == SpriteSheet.COLOR_FULL, "batch 4 painted texture fallback detects full-color sheets")
 
 	for class_id in full_color_ids:
 		var data := _load_class(String(class_id))
