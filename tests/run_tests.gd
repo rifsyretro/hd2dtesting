@@ -69,10 +69,12 @@ func _test_sprite_sheets() -> void:
 	print("-- sprite sheets --")
 	var batch1_ids: Array = SpriteSheet.BATCH1_FULL_COLOR
 	var batch2_ids: Array = SpriteSheet.BATCH2_FULL_COLOR
+	var batch3_ids: Array = SpriteSheet.BATCH3_FULL_COLOR
 	var full_color_ids: Array = SpriteSheet.FULL_COLOR_CLASSES
 	_ok(batch1_ids.size() == 6, "batch 1 lists 6 full-color starter classes")
 	_ok(batch2_ids.size() == 7, "batch 2 lists 7 full-color humanoid classes")
-	_ok(full_color_ids.size() == 13, "13 classes are registered as full-color")
+	_ok(batch3_ids.size() == 4, "batch 3 lists 4 full-color humanoid classes")
+	_ok(full_color_ids.size() == 17, "17 classes are registered as full-color")
 	var indexed_count := 0
 	var full_count := 0
 	for entry in ClassCatalog.CLASSES:
@@ -93,8 +95,8 @@ func _test_sprite_sheets() -> void:
 		else:
 			indexed_count += 1
 			_ok(mode == SpriteSheet.COLOR_INDEXED, "%s stays on indexed palette sheets" % class_id)
-	_ok(full_count == 13, "13 classes use full-color sheets")
-	_ok(indexed_count == 34, "34 classes keep placeholder indexed sheets")
+	_ok(full_count == 17, "17 classes use full-color sheets")
+	_ok(indexed_count == 30, "30 classes keep placeholder indexed sheets")
 
 	# Missing sheet.json falls back to indexed unless the texture itself is full-color.
 	_ok(SpriteSheet.declared_color_mode("missing_class") == "", "missing sheet.json has no declared color mode")
@@ -104,6 +106,8 @@ func _test_sprite_sheets() -> void:
 	_ok(SpriteSheet.resolve_color_mode("missing_class", warrior_front) == SpriteSheet.COLOR_FULL, "full-color texture fallback detects painted sheets")
 	var witch_front: Texture2D = load(SpriteSheet.front_path("witch"))
 	_ok(SpriteSheet.resolve_color_mode("missing_class", witch_front) == SpriteSheet.COLOR_FULL, "batch 2 painted texture fallback detects full-color sheets")
+	var ninja_front: Texture2D = load(SpriteSheet.front_path("ninja"))
+	_ok(SpriteSheet.resolve_color_mode("missing_class", ninja_front) == SpriteSheet.COLOR_FULL, "batch 3 painted texture fallback detects full-color sheets")
 
 	for class_id in full_color_ids:
 		var data := _load_class(String(class_id))
@@ -133,13 +137,13 @@ func _test_sprite_sheets() -> void:
 	_ok(orc_node.shader_path().ends_with("palette_swap.gdshader"), "Orc still uses palette_swap shader")
 	orc_node.queue_free()
 
-	var ninja := _load_class("ninja")
-	var ninja_node := TacticalUnit.new()
-	root.add_child(ninja_node)
-	ninja_node.setup({"id": "u_ninja", "tier": 1, "team": 0, "display_name": "Ninja", "hp": ninja.hp, "max_hp": ninja.hp}, ninja)
-	_ok(not ninja_node.uses_full_color(), "Ninja placeholder stays indexed")
-	_ok(ninja_node.shader_path().ends_with("palette_swap.gdshader"), "Ninja still uses palette_swap shader")
-	ninja_node.queue_free()
+	var kunoichi := _load_class("kunoichi")
+	var kunoichi_node := TacticalUnit.new()
+	root.add_child(kunoichi_node)
+	kunoichi_node.setup({"id": "u_kunoichi", "tier": 1, "team": 0, "display_name": "Kunoichi", "hp": kunoichi.hp, "max_hp": kunoichi.hp}, kunoichi)
+	_ok(not kunoichi_node.uses_full_color(), "Kunoichi placeholder stays indexed")
+	_ok(kunoichi_node.shader_path().ends_with("palette_swap.gdshader"), "Kunoichi still uses palette_swap shader")
+	kunoichi_node.queue_free()
 
 
 func _make_battle() -> BattleState:

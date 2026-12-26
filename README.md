@@ -60,7 +60,7 @@ Quick buttons: **Spawn Sample Squad** and **Clear Units**. After selecting a uni
 | `scripts/arena/tactical_test_arena.gd` | Playable test arena loop |
 | `shaders/palette_swap.gdshader` | Indexed tier palette swap for placeholder sheets |
 | `shaders/sprite_full_color.gdshader` | Full-color billboard shader with tier tint and optional normals |
-| `assets/sprites/classes/` | 120×192 sheets; painted art for 13 full-color classes |
+| `assets/sprites/classes/` | 120×192 sheets; painted art for 17 full-color classes |
 | `docs/SPRITE_PIPELINE.md` | Drop-in contract for Pixel Art Designer |
 
 ## Roster
@@ -69,4 +69,4 @@ All **26 humanoid** and **21 monster** Disgaea 5 Complete generic classes are re
 
 ## Sprites
 
-`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`, `witch`, `martial_artist`, `fight_mistress`, `clergy`, `thief`, `maid`, and `gunner` use full-color painted sheets. The other 34 classes still use procedurally generated indexed placeholders. See `docs/SPRITE_PIPELINE.md` for the drop-in layout, `color_mode` flag, and optional normal-map hook.
+`warrior`, `valkyrie`, `magician`, `cleric`, `archer`, `prinny`, `witch`, `martial_artist`, `fight_mistress`, `clergy`, `thief`, `maid`, `gunner`, `ninja`, `lady_samurai`, `armor_knight`, and `magic_knight` use full-color painted sheets. The other 30 classes still use procedurally generated indexed placeholders. See `docs/SPRITE_PIPELINE.md` for the drop-in layout, `color_mode` flag, and optional normal-map hook.

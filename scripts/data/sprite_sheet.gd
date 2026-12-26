@@ -16,9 +16,13 @@ const BATCH1_FULL_COLOR := [
 const BATCH2_FULL_COLOR := [
 	"witch", "martial_artist", "fight_mistress", "clergy", "thief", "maid", "gunner",
 ]
+const BATCH3_FULL_COLOR := [
+	"ninja", "lady_samurai", "armor_knight", "magic_knight",
+]
 const FULL_COLOR_CLASSES := [
 	"warrior", "valkyrie", "magician", "cleric", "archer", "prinny",
 	"witch", "martial_artist", "fight_mistress", "clergy", "thief", "maid", "gunner",
+	"ninja", "lady_samurai", "armor_knight", "magic_knight",
 ]
 
 
