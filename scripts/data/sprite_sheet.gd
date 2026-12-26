@@ -14,6 +14,17 @@ const BATCH1_FULL_COLOR := [
 	"warrior", "valkyrie", "magician", "cleric", "archer", "prinny",
 ]
 
+const UNIQUE_FULL_COLOR := [
+	"sol_badguy",
+]
+
+
+static func full_color_ids() -> Array:
+	var ids: Array = []
+	ids.append_array(BATCH1_FULL_COLOR)
+	ids.append_array(UNIQUE_FULL_COLOR)
+	return ids
+
 
 static func folder(class_id: String) -> String:
 	return "res://assets/sprites/classes/%s" % class_id
