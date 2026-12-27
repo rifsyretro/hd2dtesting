@@ -1,7 +1,9 @@
 #include "TacticalCameraPawn.h"
 
 #include "Camera/CameraComponent.h"
-#include "GameFramework/PlayerController.h"
+#include "Components/InputComponent.h"
+#include "Components/SceneComponent.h"
+#include "Engine/World.h"
 
 ATacticalCameraPawn::ATacticalCameraPawn()
 {

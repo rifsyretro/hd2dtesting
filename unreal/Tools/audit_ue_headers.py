@@ -58,6 +58,19 @@ def main() -> int:
     for item in required:
         if not item.exists():
             ERRORS.append(f"missing {item}")
+
+    uproject = ROOT.parent / "HD2DTactical.uproject"
+    if uproject.exists() and '"EngineAssociation": "5.7"' not in uproject.read_text(encoding="utf-8"):
+        ERRORS.append(f"{uproject}: EngineAssociation must be 5.7")
+
+    for target in (ROOT / "HD2DTactical.Target.cs", ROOT / "HD2DTacticalEditor.Target.cs"):
+        if not target.exists():
+            continue
+        text = target.read_text(encoding="utf-8")
+        if "DefaultBuildSettings = BuildSettingsVersion.V6;" not in text:
+            ERRORS.append(f"{target}: DefaultBuildSettings must be BuildSettingsVersion.V6")
+        if "IncludeOrderVersion = EngineIncludeOrderVersion.Latest;" not in text and "IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_7;" not in text:
+            ERRORS.append(f"{target}: IncludeOrderVersion must be Latest or Unreal5_7")
     if ERRORS:
         print("AUDIT FAILED")
         for err in ERRORS:

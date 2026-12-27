@@ -6,6 +6,8 @@
 #include "Misc/Paths.h"
 #include "SpriteTextureLoader.h"
 
+#include <string>
+
 #if WITH_DEV_AUTOMATION_TESTS
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHD2DDatabaseAutomation, "HD2DTactical.Core.Database",

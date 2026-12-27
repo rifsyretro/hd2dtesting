@@ -1,9 +1,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Styling/SlateBrush.h"
 #include "Widgets/SCompoundWidget.h"
 
 class ATacticalGameMode;
+class SImage;
+class STextBlock;
+class SVerticalBox;
 class UTexture2D;
 
 class STacticalHUDWidget : public SCompoundWidget
@@ -12,6 +16,9 @@ public:
 	SLATE_BEGIN_ARGS(STacticalHUDWidget) {}
 		SLATE_ARGUMENT(ATacticalGameMode*, GameMode)
 	SLATE_END_ARGS()
+
+	STacticalHUDWidget();
+	virtual ~STacticalHUDWidget() override;
 
 	void Construct(const FArguments& InArgs);
 	void Refresh();
@@ -28,13 +35,13 @@ private:
 	FString WeaponSearch;
 	FString WeaponTypeFilter = TEXT("all");
 
-	TSharedPtr<class SVerticalBox> RosterList;
-	TSharedPtr<class SVerticalBox> WeaponList;
-	TSharedPtr<class SVerticalBox> SkillList;
-	TSharedPtr<class SVerticalBox> LogList;
-	TSharedPtr<class STextBlock> StatusLabel;
-	TSharedPtr<class STextBlock> InspectorLabel;
-	TSharedPtr<class SImage> PortraitImage;
+	TSharedPtr<SVerticalBox> RosterList;
+	TSharedPtr<SVerticalBox> WeaponList;
+	TSharedPtr<SVerticalBox> SkillList;
+	TSharedPtr<SVerticalBox> LogList;
+	TSharedPtr<STextBlock> StatusLabel;
+	TSharedPtr<STextBlock> InspectorLabel;
+	TSharedPtr<SImage> PortraitImage;
 	TSharedPtr<FSlateBrush> PortraitBrush;
 	TObjectPtr<UTexture2D> PortraitTexture;
 };

@@ -2,10 +2,16 @@
 
 #include "HD2DConvert.h"
 #include "TacticalBattle.h"
+#include "CollisionQueryParams.h"
 #include "Components/InstancedStaticMeshComponent.h"
+#include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/EngineTypes.h"
+#include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "UObject/ConstructorHelpers.h"
 
 ATacticalGridActor::ATacticalGridActor()
@@ -103,7 +109,7 @@ FIntPoint ATacticalGridActor::TraceTile(const FVector& Start, const FVector& End
 	return FIntPoint(-1, -1);
 }
 
-void ATacticalGridActor::AddTileInstance(UInstancedStaticMeshComponent* ISM, FIntPoint Pos, int32 Elev)
+void ATacticalGridActor::AddTileInstance(UInstancedStaticMeshComponent* ISM, FIntPoint Pos)
 {
 	const float Height = TileTop(Pos);
 	const FVector Loc = GridToWorld(Pos) + FVector(0.f, 0.f, Height * 0.5f);
@@ -208,7 +214,7 @@ void ATacticalGridActor::RebuildFromBattle(hd2d::TacticalBattle* Battle)
 				TerrainISMs.Add(ISM);
 				Buckets.Add(Mat, ISM);
 			}
-			AddTileInstance(ISM, Pos, Elev);
+			AddTileInstance(ISM, Pos);
 		}
 	}
 

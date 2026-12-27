@@ -7,7 +7,10 @@
 #include "SpriteTextureLoader.h"
 #include "TacticalGameMode.h"
 #include "Engine/Texture2D.h"
+#include "Input/Reply.h"
 #include "Styling/CoreStyle.h"
+#include "Styling/SlateBrush.h"
+#include "Styling/SlateColor.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Input/SEditableTextBox.h"
@@ -15,6 +18,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
 #define LOCTEXT_NAMESPACE "STacticalHUDWidget"
@@ -33,6 +37,9 @@ namespace
 			];
 	}
 }
+
+STacticalHUDWidget::STacticalHUDWidget() = default;
+STacticalHUDWidget::~STacticalHUDWidget() = default;
 
 void STacticalHUDWidget::Construct(const FArguments& InArgs)
 {

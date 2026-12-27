@@ -11,6 +11,8 @@ namespace hd2d
 
 class UMaterialInstanceDynamic;
 class UProceduralMeshComponent;
+class USceneComponent;
+class UStaticMeshComponent;
 class UTexture2D;
 
 UCLASS()

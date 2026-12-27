@@ -10,14 +10,17 @@
 #include "TacticalGridActor.h"
 #include "TacticalPlayerController.h"
 #include "TacticalUnitActor.h"
-#include "Engine/DirectionalLight.h"
-#include "Engine/SkyLight.h"
-#include "Engine/World.h"
-#include "Engine/GameInstance.h"
-#include "Engine/GameViewportClient.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/SkyLight.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
+#include "Widgets/DeclarativeSyntaxSupport.h"
 
 ATacticalGameMode::ATacticalGameMode()
 {
@@ -25,6 +28,8 @@ ATacticalGameMode::ATacticalGameMode()
 	DefaultPawnClass = ATacticalCameraPawn::StaticClass();
 	PlayerControllerClass = ATacticalPlayerController::StaticClass();
 }
+
+ATacticalGameMode::~ATacticalGameMode() = default;
 
 UD5DataSubsystem* ATacticalGameMode::GetData() const
 {

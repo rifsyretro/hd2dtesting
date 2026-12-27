@@ -2,11 +2,12 @@
 
 #include "HD2DTactical.h"
 #include "Engine/Texture2D.h"
-#include "IImageWrapper.h"
-#include "IImageWrapperModule.h"
+#include "HAL/UnrealMemory.h"
+#include "ImageCore.h"
+#include "ImageUtils.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
-#include "Modules/ModuleManager.h"
+#include "PixelFormat.h"
 #include "TextureResource.h"
 
 UTexture2D* FSpriteTextureLoader::LoadPngTexture(const FString& AbsolutePath)
@@ -18,26 +19,37 @@ UTexture2D* FSpriteTextureLoader::LoadPngTexture(const FString& AbsolutePath)
 		return nullptr;
 	}
 
-	IImageWrapperModule& ImageWrapperModule = FModuleManager::LoadModuleChecked<IImageWrapperModule>(FName("ImageWrapper"));
-	TSharedPtr<IImageWrapper> Wrapper = ImageWrapperModule.CreateImageWrapper(EImageFormat::PNG);
-	if (!Wrapper.IsValid() || !Wrapper->SetCompressed(FileData.GetData(), FileData.Num()))
+	FImage Image;
+	if (!FImageUtils::DecompressImage(FileData.GetData(), FileData.Num(), Image) || Image.SizeX <= 0 || Image.SizeY <= 0)
 	{
 		UE_LOG(LogHD2DTactical, Warning, TEXT("Failed to decode PNG: %s"), *AbsolutePath);
 		return nullptr;
 	}
 
-	TArray<uint8> RawBGRA;
-	if (!Wrapper->GetRaw(ERGBFormat::BGRA, 8, RawBGRA))
+	if (Image.Format != ERawImageFormat::BGRA8)
 	{
-		return nullptr;
+		Image.ChangeFormat(ERawImageFormat::BGRA8, EGammaSpace::sRGB);
 	}
 
-	const int32 Width = Wrapper->GetWidth();
-	const int32 Height = Wrapper->GetHeight();
-	UTexture2D* Texture = UTexture2D::CreateTransient(Width, Height, PF_B8G8R8A8);
+	UTexture2D* Texture = UTexture2D::CreateTransientFromImage(&Image);
 	if (!Texture)
 	{
-		return nullptr;
+		Texture = UTexture2D::CreateTransient(Image.SizeX, Image.SizeY, PF_B8G8R8A8);
+		if (!Texture)
+		{
+			return nullptr;
+		}
+
+		FTexturePlatformData* PlatformData = Texture->GetPlatformData();
+		if (!PlatformData || PlatformData->Mips.Num() == 0)
+		{
+			return nullptr;
+		}
+
+		const int64 ByteCount = Image.RawData.Num();
+		void* MipData = PlatformData->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
+		FMemory::Memcpy(MipData, Image.RawData.GetData(), static_cast<SIZE_T>(ByteCount));
+		PlatformData->Mips[0].BulkData.Unlock();
 	}
 
 	Texture->Filter = TF_Nearest;
@@ -48,16 +60,6 @@ UTexture2D* FSpriteTextureLoader::LoadPngTexture(const FString& AbsolutePath)
 	Texture->AddressX = TA_Clamp;
 	Texture->AddressY = TA_Clamp;
 	Texture->LODGroup = TEXTUREGROUP_Pixels2D;
-
-	FTexturePlatformData* PlatformData = Texture->GetPlatformData();
-	if (!PlatformData || PlatformData->Mips.Num() == 0)
-	{
-		return nullptr;
-	}
-
-	void* MipData = PlatformData->Mips[0].BulkData.Lock(LOCK_READ_WRITE);
-	FMemory::Memcpy(MipData, RawBGRA.GetData(), RawBGRA.Num());
-	PlatformData->Mips[0].BulkData.Unlock();
 	Texture->UpdateResource();
 	Texture->AddToRoot();
 	return Texture;

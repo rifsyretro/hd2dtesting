@@ -6,6 +6,8 @@
 #include "SpriteTextureLoader.h"
 #include "TacticalBattle.h"
 
+#include <string>
+
 struct UD5DataSubsystem::FImpl
 {
 	hd2d::D5Database DatabaseStorage;

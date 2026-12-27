@@ -4,6 +4,7 @@
 #include "TacticalGameMode.h"
 #include "TacticalGridActor.h"
 #include "Engine/World.h"
+#include "InputCoreTypes.h"
 
 ATacticalPlayerController::ATacticalPlayerController()
 {

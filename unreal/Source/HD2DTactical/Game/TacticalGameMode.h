@@ -18,6 +18,7 @@ class HD2DTACTICAL_API ATacticalGameMode : public AGameModeBase
 
 public:
 	ATacticalGameMode();
+	virtual ~ATacticalGameMode() override;
 
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;

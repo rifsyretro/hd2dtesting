@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"EngineAssociation": "5.4",
+	"EngineAssociation": "5.7",
 	"Category": "",
 	"Description": "Disgaea 5-inspired HD-2D tactical RPG. Runtime C++ only; no cooked maps required.",
 	"Modules": [
