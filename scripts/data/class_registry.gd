@@ -13,6 +13,10 @@ func _ready() -> void:
 func reload() -> void:
 	_by_id.clear()
 	_all.clear()
+	WeaponDatabase.ensure_loaded()
+	SkillDatabase.ensure_loaded()
+	if ClassCatalog.CLASSES.is_empty():
+		ClassCatalog.CLASSES = ClassCatalog._build_classes()
 	for entry in ClassCatalog.CLASSES:
 		var data := UnitClassData.from_dict(entry)
 		_by_id[data.id] = data

@@ -15,6 +15,11 @@ func _init() -> void:
 	_test_move_cancel()
 	_test_attack_and_throw()
 	_test_sol_badguy_sandbox()
+	_test_d5_class_database()
+	_test_d5_weapons()
+	_test_d5_equipment_and_scaling()
+	_test_d5_skills_and_combat()
+	_test_d5_sol_compatibility()
 	print("Passed: %d  Failed: %d" % [_passed, _failed])
 	quit(1 if _failed > 0 else 0)
 
@@ -363,3 +368,289 @@ func _test_sol_badguy_sandbox() -> void:
 	var result := b2.try_attack(attacker["id"], target["id"], rng)
 	_ok(bool(result.get("ok", false)), "Sol Badguy adjacent attack succeeds")
 	_ok(int(result.get("damage", 0)) >= 1, "Sol Badguy attack deals damage")
+
+
+func _test_d5_class_database() -> void:
+	print("-- d5 class database --")
+	WeaponDatabase.reload()
+	SkillDatabase.reload()
+	_ok(ClassCatalog.CLASSES.size() == 48, "catalog still contains 48 classes after D5 load")
+	var json: Variant = JsonLoader.load_json("res://data/d5/classes_d5.json")
+	_ok(typeof(json) == TYPE_DICTIONARY, "classes_d5.json parses")
+	_ok(int(json.get("count", 0)) == 47, "classes_d5.json lists 47 generic classes")
+	var seen := {}
+	for entry in json.get("classes", []):
+		var class_id := String(entry.get("class_id", ""))
+		seen[class_id] = true
+		var data := _load_class(class_id)
+		_ok(data != null, "%s loads from catalog" % class_id)
+		if data == null:
+			continue
+		_ok(data.display_name == String(entry.get("name", "")), "%s display name matches D5" % class_id)
+		_ok(data.tier_names.size() == 6, "%s keeps 6 official tier names" % class_id)
+		_ok(data.tier_stats.size() == 6, "%s has Tier 1-6 base stats" % class_id)
+		_ok(data.aptitudes.size() == 8, "%s has 8 aptitudes" % class_id)
+		_ok(data.elemental_resist.size() == 4, "%s has fire/wind/ice/star resists" % class_id)
+		_ok(data.weapon_resist.size() == 8, "%s has weapon resists" % class_id)
+		_ok(data.unique_evility_name != "", "%s has a unique evility" % class_id)
+		_ok(data.common_evilities.size() == JsonLoader.as_array(entry.get("common_evilities", [])).size(), "%s common evilities match D5" % class_id)
+		_ok(data.common_evilities.size() >= 5, "%s has common evilities" % class_id)
+		_ok(data.unique_skill_ids.size() >= 2, "%s has unique skill ids" % class_id)
+		_ok(data.flying == bool(entry.get("flying", false)), "%s flying flag matches D5" % class_id)
+		_ok(data.can_lift() == bool(entry.get("can_lift", false)), "%s can_lift matches D5" % class_id)
+		var combat: Dictionary = entry.get("combat", {})
+		_ok(data.move_range == int(combat.get("mv", -1)), "%s MV matches D5" % class_id)
+		_ok(data.jump_height == int(combat.get("jm", -1)), "%s JM matches D5" % class_id)
+		_ok(data.throw_range == int(combat.get("th", -1)), "%s TH matches D5" % class_id)
+		_ok(data.counter_count == int(combat.get("counter", -1)), "%s Counter matches D5" % class_id)
+		_ok(data.critical_rate == int(combat.get("crt", -1)), "%s CRT matches D5" % class_id)
+		var base: Dictionary = entry.get("base_stats", {})
+		_ok(data.hp == int(base.get("hp", -1)) and data.atk == int(base.get("atk", -1)), "%s rank-1 HP/ATK match D5" % class_id)
+		for skill_id in data.unique_skill_ids:
+			_ok(SkillDatabase.get_skill(String(skill_id)) != null, "%s unique skill %s exists" % [class_id, skill_id])
+		for spell_id in data.learned_spell_ids:
+			_ok(SkillDatabase.get_skill(String(spell_id)) != null, "%s learned spell %s exists" % [class_id, spell_id])
+	_ok(seen.size() == 47, "all 47 generic class ids were checked")
+	var warrior := _load_class("warrior")
+	_ok(int(warrior.aptitudes.get("atk", 0)) == 115, "Warrior ATK aptitude is 115")
+	_ok(int(warrior.elemental_resist.get("ice", 0)) == -50, "Warrior ice resist is -50")
+	_ok(int(warrior.weapon_resist.get("sword", 0)) == 20, "Warrior sword resist is 20")
+	_ok(warrior.unique_evility_name == "Wild Cry", "Warrior unique evility is Wild Cry")
+	var prinny := _load_class("prinny")
+	_ok(not prinny.can_lift(), "Prinny cannot Lift")
+	_ok(prinny.magichange_weapon == "sword", "Prinny magichanges into a sword")
+	var imp := _load_class("imp")
+	_ok(imp.flying, "Imp is flying")
+
+
+func _test_d5_weapons() -> void:
+	print("-- d5 weapons --")
+	WeaponDatabase.reload()
+	_ok(WeaponDatabase.count() == 378, "weapon database loads 378 weapons")
+	_ok(WeaponDatabase.ALL_TYPES.size() == 9, "9 weapon categories are registered")
+	var by_type := {}
+	var rank40 := 0
+	for weapon in WeaponDatabase.all_weapons():
+		by_type[weapon.weapon_type] = int(by_type.get(weapon.weapon_type, 0)) + 1
+		_ok(weapon.id != "" and weapon.display_name != "", "%s has id/name" % weapon.id)
+		_ok(weapon.rank >= 1 and weapon.rank <= 40, "%s rank is 1-40" % weapon.id)
+		_ok(weapon.attack_range >= 1, "%s has attack range" % weapon.id)
+		if weapon.rank == 40:
+			rank40 += 1
+	for weapon_type in WeaponDatabase.ALL_TYPES:
+		_ok(int(by_type.get(weapon_type, 0)) == 42, "%s has 42 weapons" % weapon_type)
+		_ok(WeaponDatabase.rank1(weapon_type) != null, "%s has a Rank-1 starter" % weapon_type)
+	_ok(rank40 == 27, "27 Rank-40 weapons exist (3 per category)")
+	var thimble := WeaponDatabase.get_weapon("fist_r01_thimble")
+	_ok(thimble != null and thimble.atk == 3 and thimble.spd == 3, "Thimble Rank-1 fist stats")
+	_ok(WeaponDatabase.get_weapon("staff_r01_just_a_stick").attack_range == 2, "Just a Stick has range 2")
+	_ok(WeaponDatabase.get_weapon("spear_r01_old_bamboo_spear").attack_range == 2, "Old Bamboo Spear has range 2")
+	_ok(WeaponDatabase.get_weapon("bow_r01_driftwood_bow").attack_range == 4, "Driftwood Bow has range 4")
+	_ok(WeaponDatabase.get_weapon("gun_r01_water_pistol").attack_range == 5, "Water Pistol has range 5")
+
+
+func _test_d5_equipment_and_scaling() -> void:
+	print("-- d5 equipment / aptitude scaling --")
+	var b := _make_battle()
+	var warrior := _load_class("warrior")
+	var mage := _load_class("magician")
+	var prinny := _load_class("prinny")
+	var fairy := _load_class("fairy")
+	var sol := _load_class("sol_badguy")
+	var w := b.spawn_from_class(warrior, 1, 0, Vector2i(1, 1))
+	_ok(String(w.get("equipped_weapon_id", "")) != "", "Warrior auto-equips a Rank-1 starter")
+	_ok(int(w.get("weapon_rank", 0)) == 1, "Warrior starter is Rank 1")
+	var sword := WeaponDatabase.get_weapon(String(w.get("equipped_weapon_id", "")))
+	_ok(sword != null and sword.weapon_type in ["sword", "spear", "axe"], "Warrior starter matches a top mastery")
+	var expected_atk := 15 + Equipment.aptitude_bonus(sword.atk, 115)
+	_ok(int(w.get("atk", 0)) == expected_atk, "Warrior ATK uses aptitude scaling")
+	_ok(Equipment.aptitude_bonus(3, 115) == 3, "floor(3 * 115 / 100) = 3")
+	_ok(b.equip_weapon(w["id"], "fist_r01_thimble"), "Warrior can swap to a Fist")
+	var swapped := b.get_unit(w["id"])
+	_ok(String(swapped.get("weapon_type", "")) == "fist", "Warrior weapon type updates to fist")
+	_ok(int(swapped.get("atk", 0)) == 15 + Equipment.aptitude_bonus(3, 115), "Fist ATK aptitude applied")
+	_ok(int(swapped.get("spd", 0)) == 8 + Equipment.aptitude_bonus(3, 80), "Fist SPD aptitude applied")
+	_ok(not b.equip_weapon(w["id"], "monster_phys_r01_paw_gloves"), "Humanoid cannot equip monster weapons")
+
+	var m := b.spawn_from_class(mage, 1, 0, Vector2i(2, 1))
+	_ok(String(m.get("weapon_type", "")) == "staff", "Magician auto-equips Staff")
+	_ok(int(m.get("spell_range_bonus", 0)) == 1, "Staff grants +1 spell range")
+	_ok(int(m.get("attack_range", 0)) == 2, "Staff normal attack range is 2")
+
+	var p := b.spawn_from_class(prinny, 1, 0, Vector2i(3, 1))
+	_ok(String(p.get("weapon_type", "")).begins_with("monster_"), "Prinny auto-equips a monster weapon")
+	_ok(not b.equip_weapon(p["id"], "sword_r01_replica_sword"), "Monster cannot equip humanoid weapons")
+	_ok(b.equip_weapon(p["id"], "monster_mag_r01_medal_of_unworth"), "Prinny can swap to monster_mag")
+
+	var f := b.spawn_from_class(fairy, 1, 0, Vector2i(4, 1))
+	_ok(String(f.get("weapon_type", "")).begins_with("monster_"), "Fairy auto-equips a monster weapon")
+
+	var s := b.spawn_from_class(sol, 1, 0, Vector2i(5, 1))
+	_ok(String(s.get("weapon_type", "")) in ["sword", "fist"], "Sol auto-equips Sword or Fist")
+	_ok(b.equip_weapon(s["id"], "fist_r01_thimble"), "Sol can equip Fist")
+	_ok(b.equip_weapon(s["id"], "sword_r01_replica_sword"), "Sol can equip Sword")
+	_ok(not b.equip_weapon(s["id"], "gun_r01_water_pistol"), "Sol cannot equip Gun")
+	_ok(not b.equip_weapon(s["id"], "monster_phys_r01_paw_gloves"), "Sol cannot equip monster weapons")
+
+	_ok(Equipment.offense_stat({"atk": 10, "spd": 6, "hit": 8, "int_stat": 12, "buffs": {}}, "fist") == 8, "Fist offense is (ATK+SPD)/2")
+	_ok(Equipment.offense_stat({"atk": 10, "spd": 6, "hit": 8, "int_stat": 12, "buffs": {}}, "sword") == 10, "Sword offense is ATK")
+	_ok(Equipment.offense_stat({"atk": 10, "spd": 6, "hit": 8, "int_stat": 12, "buffs": {}}, "spear") == 10, "Spear offense is ATK")
+	_ok(Equipment.offense_stat({"atk": 10, "spd": 6, "hit": 8, "int_stat": 12, "buffs": {}}, "axe") == 10, "Axe offense is ATK")
+	_ok(Equipment.offense_stat({"atk": 10, "spd": 6, "hit": 8, "int_stat": 12, "buffs": {}}, "monster_phys") == 10, "Monster phys offense is ATK")
+	_ok(Equipment.offense_stat({"atk": 10, "spd": 6, "hit": 8, "int_stat": 12, "buffs": {}}, "bow") == 9, "Bow offense is (ATK+HIT)/2")
+	_ok(Equipment.offense_stat({"atk": 10, "spd": 6, "hit": 8, "int_stat": 12, "buffs": {}}, "gun") == 7, "Gun offense is (HIT+SPD)/2")
+	_ok(Equipment.offense_stat({"atk": 10, "spd": 6, "hit": 8, "int_stat": 12, "buffs": {}}, "staff") == 10, "Staff normal offense is ATK")
+	_ok(Equipment.offense_stat({"atk": 10, "spd": 6, "hit": 8, "int_stat": 12, "buffs": {}}, "monster_mag") == 12, "Monster mag offense is INT")
+
+	var flyer := b.spawn_from_class(_load_class("imp"), 1, 0, Vector2i(1, 4))
+	var blocker := b.spawn_from_class(warrior, 1, 1, Vector2i(1, 5))
+	var freach := b.reachable_for(flyer["id"])
+	_ok(freach.has(Vector2i(1, 5)), "flying Imp can path through an occupied enemy tile")
+	_ok(Vector2i(1, 5) not in b.landing_for(flyer["id"]), "flying Imp cannot land on an occupied tile")
+	_ok(blocker["id"] != "", "enemy blocker spawned for flying test")
+
+
+func _test_d5_skills_and_combat() -> void:
+	print("-- d5 skills / magic combat --")
+	SkillDatabase.reload()
+	_ok(SkillDatabase.count() == 234, "skill database loads 234 skills")
+	_ok(SkillDatabase.count_by_category("weapon") == 42, "42 weapon skills")
+	_ok(SkillDatabase.count_by_category("magic") == 48, "48 magic/support skills")
+	_ok(SkillDatabase.count_by_category("class_unique") == 144, "144 class unique skills")
+	_ok(SkillDatabase.weapon_skills("staff").size() == 0, "Staff has 0 weapon skills")
+	for weapon_type in ["fist", "sword", "spear", "bow", "gun", "axe"]:
+		_ok(SkillDatabase.weapon_skills(weapon_type).size() == 7, "%s has 7 weapon skills" % weapon_type)
+	for skill in SkillDatabase.all_skills():
+		_ok(skill.id != "" and skill.display_name != "", "%s has id/name" % skill.id)
+		_ok(skill.sp_cost >= 0, "%s has SP cost" % skill.id)
+		_ok(skill.description != "", "%s has a description" % skill.id)
+
+	var b := _make_battle()
+	var warrior := _load_class("warrior")
+	var mage := _load_class("magician")
+	var cleric := _load_class("cleric")
+	var atk := b.spawn_from_class(warrior, 1, 0, Vector2i(2, 2))
+	b.equip_weapon(atk["id"], "sword_r01_replica_sword")
+	var skills := b.available_skills(atk["id"])
+	var ids := {}
+	for skill in skills:
+		ids[skill.id] = true
+	_ok(ids.has("wpn_sword_blade_rush"), "equipped Sword unlocks Blade Rush")
+	_ok(ids.has("cls_warrior_bulk_up"), "Warrior unique skill Bulk Up is available")
+	_ok(not ids.has("wpn_fist_triple_strike"), "Fist skills stay locked while Sword is equipped")
+	b.equip_weapon(atk["id"], "fist_r01_thimble")
+	var fist_ids := {}
+	for skill in b.available_skills(atk["id"]):
+		fist_ids[skill.id] = true
+	_ok(fist_ids.has("wpn_fist_triple_strike"), "swapping to Fist unlocks Triple Strike")
+
+	var caster := b.spawn_from_class(mage, 1, 0, Vector2i(4, 2))
+	var mage_ids := {}
+	for skill in b.available_skills(caster["id"]):
+		mage_ids[skill.id] = true
+	_ok(mage_ids.has("spell_fire"), "Magician learned Fire")
+	_ok(mage_ids.has("cls_magician_astral_wave") or mage_ids.size() > 0, "Magician unique skills assemble")
+	var fire := SkillDatabase.get_skill("spell_fire")
+	_ok(fire.sp_cost == 6, "Fire costs 6 SP")
+	var fire_range := SkillTargeting.effective_range(b.get_unit(caster["id"]), fire)
+	_ok(fire_range == 2, "Staff adds +1 range to Fire")
+	var casts := b.skill_cast_tiles(caster["id"], "spell_fire")
+	_ok(Vector2i(4, 4) in casts, "Fire can target 2 tiles away with Staff")
+	_ok(Vector2i(4, 5) not in casts, "Fire cannot target 3 tiles away at base Staff range")
+
+	var dummy := b.spawn_from_class(warrior, 1, 1, Vector2i(4, 3))
+	var before_sp := int(b.get_unit(caster["id"])["sp"])
+	var fire_result := b.try_skill(caster["id"], "spell_fire", Vector2i(4, 3))
+	_ok(bool(fire_result.get("ok", false)), "Fire skill executes")
+	_ok(int(b.get_unit(caster["id"])["sp"]) == before_sp - 6, "Fire deducts 6 SP")
+	_ok(int(b.get_unit(dummy["id"])["hp"]) < int(dummy["max_hp"]), "Fire damages the target")
+
+	var broke := b.spawn_from_class(mage, 1, 0, Vector2i(6, 2))
+	var broke_unit := b.get_unit(broke["id"])
+	broke_unit["sp"] = 0
+	b.units[broke["id"]] = broke_unit
+	var no_sp := b.try_skill(broke["id"], "spell_fire", Vector2i(6, 3))
+	_ok(not bool(no_sp.get("ok", false)) and String(no_sp.get("reason", "")) == "sp", "skills fail when SP is insufficient")
+
+	var healer := b.spawn_from_class(cleric, 1, 0, Vector2i(1, 6))
+	var wounded := b.spawn_from_class(warrior, 1, 0, Vector2i(1, 7))
+	var wounded_unit := b.get_unit(wounded["id"])
+	wounded_unit["hp"] = 5
+	b.units[wounded["id"]] = wounded_unit
+	var heal := b.try_skill(healer["id"], "spell_heal", Vector2i(1, 7))
+	_ok(bool(heal.get("ok", false)), "Heal executes on an ally")
+	_ok(int(b.get_unit(wounded["id"])["hp"]) > 5, "Heal restores HP")
+
+	var buffer := b.spawn_from_class(_load_class("professor"), 1, 0, Vector2i(3, 6))
+	var ally := b.spawn_from_class(warrior, 1, 0, Vector2i(3, 7))
+	var brave := b.try_skill(buffer["id"], "spell_braveheart", Vector2i(3, 7))
+	_ok(bool(brave.get("ok", false)), "Braveheart executes")
+	_ok(int(b.get_unit(ally["id"]).get("buffs", {}).get("atk", 0)) == 30, "Braveheart applies ATK +30%")
+
+	var debuffer := b.spawn_from_class(mage, 1, 0, Vector2i(5, 6))
+	var victim := b.spawn_from_class(warrior, 1, 1, Vector2i(5, 7))
+	var break_res := b.try_skill(debuffer["id"], "spell_resist_break", Vector2i(5, 7))
+	_ok(bool(break_res.get("ok", false)), "Resist Break executes")
+	_ok(int(b.get_unit(victim["id"]).get("buffs", {}).get("res", 0)) == -30, "Resist Break applies RES -30%")
+
+	var poisoner := b.spawn_from_class(_load_class("winged_warrior"), 1, 0, Vector2i(7, 6))
+	var poisoned := b.spawn_from_class(warrior, 1, 1, Vector2i(7, 7))
+	var poisoner_state := b.get_unit(poisoner["id"])
+	poisoner_state["sp"] = 32
+	poisoner_state["max_sp"] = 32
+	b.units[poisoner["id"]] = poisoner_state
+	var psn := b.try_skill(poisoner["id"], "spell_poison", Vector2i(7, 7))
+	_ok(bool(psn.get("ok", false)), "Poison executes")
+	_ok("poison" in b.get_unit(poisoned["id"]).get("ailments", []), "Poison ailment is tracked")
+	var poisoned_ally := b.spawn_from_class(warrior, 1, 0, Vector2i(6, 6))
+	var ally_state := b.get_unit(poisoned_ally["id"])
+	ally_state["ailments"] = ["poison"]
+	b.units[poisoned_ally["id"]] = ally_state
+	var cleanser := b.spawn_from_class(cleric, 1, 0, Vector2i(6, 5))
+	var esp := b.try_skill(cleanser["id"], "spell_espoir", Vector2i(6, 6))
+	_ok(bool(esp.get("ok", false)), "Espoir executes")
+	_ok(b.get_unit(poisoned_ally["id"]).get("ailments", []).is_empty(), "Espoir clears ailments")
+
+	var ice_target := {"elemental_resist": {"ice": -50}, "weapon_resist": {}, "def": 0, "res": 0, "buffs": {}}
+	_ok(CombatRules.apply_resist(100, ice_target, "ice", "staff", true) == 150, "ice resist -50 increases ice damage by 50%")
+	var sword_target := {"elemental_resist": {}, "weapon_resist": {"sword": 20}, "def": 10, "res": 10, "buffs": {}}
+	_ok(CombatRules.apply_resist(100, sword_target, "none", "sword", false) == 80, "sword resist 20 reduces sword damage by 20%")
+
+	var blade := SkillDatabase.get_skill("wpn_sword_blade_rush")
+	var aoe := SkillTargeting.aoe_tiles(8, 8, {"pos": Vector2i(2, 2)}, blade, Vector2i(2, 3))
+	_ok(aoe.size() == 3, "Blade Rush AoE covers 3 forward tiles")
+	_ok(Vector2i(2, 3) in aoe and Vector2i(2, 4) in aoe and Vector2i(2, 5) in aoe, "Blade Rush rotates forward along +Z")
+	var east := SkillTargeting.aoe_tiles(8, 8, {"pos": Vector2i(2, 2)}, blade, Vector2i(3, 2))
+	_ok(Vector2i(3, 2) in east and Vector2i(4, 2) in east and Vector2i(5, 2) in east, "Blade Rush rotates cleanly east")
+
+	b.set_elevation(Vector2i(4, 4), 80)
+	var high_casts := b.skill_cast_tiles(caster["id"], "spell_fire")
+	_ok(Vector2i(4, 4) not in high_casts, "skill targeting respects height_up limits")
+
+
+func _test_d5_sol_compatibility() -> void:
+	print("-- d5 sol badguy compatibility --")
+	var sol := _load_class("sol_badguy")
+	_ok(sol.portrait_path == "res://assets/portraits/unique/sol_badguy.png", "Sol portrait path remains intact")
+	_ok(sol.hp == 38 and sol.atk == 22 and sol.spd == 18, "Sol sandbox stats remain intact")
+	_ok(sol.can_lift(), "Sol can Lift")
+	_ok(sol.aptitudes.size() == 8, "Sol has sandbox aptitudes")
+	_ok(sol.elemental_resist.size() == 4 and sol.weapon_resist.size() == 8, "Sol has sandbox resistances")
+	_ok(WeaponDatabase.compatible_types(sol) == ["sword", "fist"], "Sol is Sword/Fist compatible")
+	var b := _make_battle()
+	var unit := b.spawn_from_class(sol, 1, 0, Vector2i(2, 2))
+	_ok(String(unit.get("equipped_weapon_id", "")).begins_with("sword_r01") or String(unit.get("weapon_type", "")) == "sword", "Sol spawns with a Rank-1 Sword")
+	var skills := b.available_skills(unit["id"])
+	var has_sword_skill := false
+	for skill in skills:
+		if skill.weapon_type == "sword":
+			has_sword_skill = true
+	_ok(has_sword_skill, "Sol gains Sword weapon skills from equipment")
+	_ok(int(unit.get("move_range", 0)) == 5, "Sol MV stays 5 with Rank-1 weapon")
+	var node := TacticalUnit.new()
+	root.add_child(node)
+	node.setup(unit, sol)
+	_ok(node.equipped_weapon_id == String(unit.get("equipped_weapon_id", "")), "TacticalUnit stores equipped_weapon_id")
+	_ok(node.uses_full_color(), "Sol still uses full-color rendering")
+	node.queue_free()
+

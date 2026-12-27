@@ -21,6 +21,7 @@ const ANIM_FRAMES := {
 
 var unit_id: String = ""
 var class_id: String = ""
+var equipped_weapon_id: String = ""
 var facing: String = "SW"
 var anim_name: String = "idle"
 var anim_frame: int = 0
@@ -47,6 +48,7 @@ var _sheet_meta: Dictionary = {}
 func setup(unit: Dictionary, data: UnitClassData) -> void:
 	unit_id = String(unit["id"])
 	class_id = data.id
+	equipped_weapon_id = String(unit.get("equipped_weapon_id", ""))
 	tier = int(unit.get("tier", 1))
 	_front = load(SpriteSheet.front_path(class_id))
 	_back = load(SpriteSheet.back_path(class_id))
@@ -163,6 +165,7 @@ func _apply_normal_map() -> void:
 
 
 func refresh_label(unit: Dictionary) -> void:
+	equipped_weapon_id = String(unit.get("equipped_weapon_id", equipped_weapon_id))
 	hp_label.text = "%s  %d/%d" % [unit.get("display_name", "?"), int(unit.get("hp", 0)), int(unit.get("max_hp", 0))]
 	if int(unit.get("team", 0)) == 1:
 		hp_label.modulate = Color(1.0, 0.7, 0.7)
