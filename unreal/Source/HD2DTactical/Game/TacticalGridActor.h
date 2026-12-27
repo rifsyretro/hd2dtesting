@@ -11,6 +11,9 @@ namespace hd2d
 
 class UInstancedStaticMeshComponent;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
+class USceneComponent;
+class UStaticMesh;
 class UStaticMeshComponent;
 
 UCLASS()
@@ -40,7 +43,7 @@ public:
 private:
 	UInstancedStaticMeshComponent* MakeISM(const FName& Name, UMaterialInstanceDynamic* Material, bool bCollision);
 	UMaterialInstanceDynamic* MakeColorMaterial(const FLinearColor& Color);
-	void AddTileInstance(UInstancedStaticMeshComponent* ISM, FIntPoint Pos, int32 Elev);
+	void AddTileInstance(UInstancedStaticMeshComponent* ISM, FIntPoint Pos);
 	UMaterialInstanceDynamic* MaterialFor(FIntPoint Pos, int32 Elev, hd2d::TacticalBattle* Battle) const;
 
 	UPROPERTY()

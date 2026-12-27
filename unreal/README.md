@@ -1,13 +1,13 @@
-# HD2D Tactical — Unreal Engine 5
+# HD2D Tactical — Unreal Engine 5.7
 
-C++ Unreal Engine **5.4 / 5.5+** port of the Disgaea 5-inspired HD-2D tactical RPG. The Godot 4 project at the repository root is unchanged.
+C++ Unreal Engine **5.7** port of the Disgaea 5-inspired HD-2D tactical RPG. The Godot 4 project at the repository root is unchanged. Target files use `BuildSettingsVersion.V6` and `EngineIncludeOrderVersion.Latest`.
 
 This project is written so it can run **without cooked `.uasset` / `.umap` maps**. Open `HD2DTactical.uproject`, press Play, and `ATacticalGameMode` builds the 16×16 arena, lighting, Geo Panels, camera, sprite billboards, and Slate HUD at runtime.
 
 ## Requirements
 
-- Unreal Engine **5.4 or 5.5** (5.4 association; 5.5 opens it after a prompt to switch versions)
-- Visual Studio 2022 with the **Game development with C++** workload
+- Unreal Engine **5.7** (`EngineAssociation` 5.7; targets set `DefaultBuildSettings = BuildSettingsVersion.V6`)
+- Visual Studio 2022 **17.14+** with the **Game development with C++** workload
 - Windows 10/11
 
 ## Open and play
@@ -15,7 +15,7 @@ This project is written so it can run **without cooked `.uasset` / `.umap` maps*
 1. Keep this `unreal/` folder inside the `hd2dtesting` repository so runtime sprite loading can find `../assets/sprites/classes/` and `../assets/portraits/unique/sol_badguy.png`.
 2. Right-click `unreal/HD2DTactical.uproject` → **Generate Visual Studio project files**.
 3. Open the generated `.sln`, set configuration to **Development Editor**, and build `HD2DTacticalEditor`.
-4. Open `HD2DTactical.uproject` in Unreal Engine 5.
+4. Open `HD2DTactical.uproject` in Unreal Engine 5.7.
 5. If the editor asks to rebuild modules, accept.
 6. Press **Play**. The default Engine Entry map is enough: GameMode spawns the tactical arena automatically.
 
@@ -43,7 +43,7 @@ Packaged builds look for fallback copies under `unreal/Content/Sprites/` and `un
 - Weapon-type normal attacks (Fist ATK/SPD, Bow ATK/HIT, Gun HIT/SPD, Staff/monster magic INT for skills)
 - BFS movement with MV / JM / flying, ally pass-through, enemy blocking
 - Move-cancel, lift & throw, Prinny radius-2 explosion
-- Runtime PNG loading through `IImageWrapperModule` into nearest-neighbor, no-mipmap `UTexture2D`s
+- Runtime PNG loading through `FImageUtils` / `FImage` into nearest-neighbor, no-mipmap `UTexture2D`s
 
 Sprite sheets stay in the Godot asset folders:
 

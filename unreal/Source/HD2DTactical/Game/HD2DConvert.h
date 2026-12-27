@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "D5Types.h"
 
+#include <string>
+
 inline FString HD2DToFString(const std::string& Value)
 {
 	return FString(UTF8_TO_TCHAR(Value.c_str()));

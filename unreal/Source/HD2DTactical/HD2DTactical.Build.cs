@@ -20,6 +20,7 @@ public class HD2DTactical : ModuleRules
 			"Json",
 			"JsonUtilities",
 			"ImageWrapper",
+			"ImageCore",
 			"RenderCore",
 			"RHI",
 			"Paper2D",

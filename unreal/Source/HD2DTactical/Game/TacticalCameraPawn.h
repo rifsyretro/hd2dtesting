@@ -5,6 +5,8 @@
 #include "TacticalCameraPawn.generated.h"
 
 class UCameraComponent;
+class UInputComponent;
+class USceneComponent;
 
 UCLASS()
 class HD2DTACTICAL_API ATacticalCameraPawn : public APawn
