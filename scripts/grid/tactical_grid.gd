@@ -25,6 +25,8 @@ var _mat_path: StandardMaterial3D
 var _mat_attack: StandardMaterial3D
 var _mat_throw: StandardMaterial3D
 var _mat_hover: StandardMaterial3D
+var _mat_skill: StandardMaterial3D
+var _mat_aoe: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -47,6 +49,8 @@ func _make_materials() -> void:
 	_mat_attack = _overlay(Color(1.0, 0.25, 0.25, 0.5))
 	_mat_throw = _overlay(Color(0.85, 0.4, 1.0, 0.5))
 	_mat_hover = _overlay(Color(1.0, 1.0, 1.0, 0.35))
+	_mat_skill = _overlay(Color(0.35, 0.85, 0.95, 0.5))
+	_mat_aoe = _overlay(Color(1.0, 0.42, 0.08, 0.82))
 
 
 func _mat(color: Color, rough: float) -> StandardMaterial3D:
@@ -234,6 +238,10 @@ func highlight(tiles: Array, kind: String) -> void:
 			mat = _mat_throw
 		"hover":
 			mat = _mat_hover
+		"skill":
+			mat = _mat_skill
+		"aoe":
+			mat = _mat_aoe
 		_:
 			mat = _mat_move
 	for t in tiles:

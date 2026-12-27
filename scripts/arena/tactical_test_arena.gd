@@ -42,6 +42,8 @@ func _ready() -> void:
 	hud.clear_units_requested.connect(_clear_units)
 	hud.action_pressed.connect(_on_action)
 	hud.end_phase_pressed.connect(_on_end_phase)
+	hud.weapon_equip_requested.connect(_on_weapon_equip)
+	hud.skill_chosen.connect(_on_skill_chosen)
 	hud.set_status("Spawn mode: choose a class and click an open tile.")
 	_spawn_sample_squad()
 
@@ -109,6 +111,8 @@ func _on_action(action: String) -> void:
 			_begin_move()
 		"attack":
 			_begin_attack()
+		"skill":
+			_begin_skill_menu()
 		"lift":
 			_begin_lift()
 		"wait":
@@ -151,6 +155,8 @@ func _on_left_click(screen_pos: Vector2) -> void:
 		"attack":
 			if not clicked.is_empty():
 				await _execute_attack(battle.selected_id, String(clicked["id"]))
+		"skill":
+			await _execute_skill(battle.selected_id, battle.pending_skill_id, tile)
 		"lift":
 			if not clicked.is_empty():
 				_execute_lift(battle.selected_id, String(clicked["id"]))
@@ -176,6 +182,8 @@ func _on_hover(screen_pos: Vector2) -> void:
 			var path := battle.path_to(battle.selected_id, tile)
 			if path.size() > 1:
 				grid.highlight(path, "path")
+	elif battle.mode == "skill" and battle.selected_id != "" and battle.pending_skill_id != "":
+		_show_skill_highlights(tile)
 
 
 func _try_spawn_at(tile: Vector2i) -> void:
@@ -227,7 +235,8 @@ func _select_unit(id: String) -> void:
 	grid.clear_highlights()
 	if int(unit.get("team", -1)) == battle.phase and not bool(unit.get("has_acted", false)):
 		_begin_move()
-	hud.set_status("Selected %s. Move, Attack, Lift, or Wait." % unit.get("display_name", id))
+	hud.set_combat_log(battle.combat_log)
+	hud.set_status("Selected %s. Move, Attack, Skill, Lift, or Wait." % unit.get("display_name", id))
 
 
 func _begin_move() -> void:
@@ -261,8 +270,8 @@ func _begin_attack() -> void:
 
 func _begin_lift() -> void:
 	var lifter := battle.get_unit(battle.selected_id)
-	if lifter.is_empty() or not bool(lifter.get("humanoid", false)):
-		hud.set_status("Only humanoid and Unique units can Lift.")
+	if lifter.is_empty() or not bool(lifter.get("can_lift", lifter.get("humanoid", false))):
+		hud.set_status("Only units with Lift can pick someone up.")
 		return
 	battle.mode = "lift"
 	grid.clear_highlights()
@@ -337,6 +346,7 @@ func _execute_attack(attacker_id: String, target_id: String) -> void:
 	grid.clear_highlights()
 	battle.mode = "idle"
 	hud.show_unit_card(battle.get_unit(attacker_id))
+	hud.set_combat_log(battle.combat_log)
 	hud.set_status("Hit for %d%s." % [int(result["damage"]), " CRIT!" if result["crit"] else ""])
 
 
@@ -402,6 +412,15 @@ func _execute_throw(lifter_id: String, dest: Vector2i) -> void:
 
 
 func _cancel_or_deselect() -> void:
+	if battle.mode == "skill":
+		battle.mode = "idle"
+		battle.pending_skill_id = ""
+		hud.hide_skill_picker()
+		grid.clear_highlights()
+		if battle.selected_id != "":
+			_begin_move()
+		hud.set_status("Skill targeting cancelled.")
+		return
 	if battle.selected_id != "":
 		var u := battle.get_unit(battle.selected_id)
 		if String(u.get("lifted_id", "")) != "":
@@ -472,6 +491,116 @@ func _clear_units() -> void:
 	battle.clear_units()
 	grid.clear_highlights()
 	hud.set_status("All units cleared.")
+
+
+func _on_weapon_equip(weapon_id: String) -> void:
+	if battle.selected_id == "":
+		hud.set_status("Select a unit before swapping weapons.")
+		return
+	if not battle.equip_weapon(battle.selected_id, weapon_id):
+		hud.set_status("That weapon is incompatible with this unit.")
+		return
+	var unit := battle.get_unit(battle.selected_id)
+	if unit_nodes.has(battle.selected_id):
+		unit_nodes[battle.selected_id].equipped_weapon_id = weapon_id
+		unit_nodes[battle.selected_id].refresh_label(unit)
+	hud.show_unit_card(unit)
+	hud.set_combat_log(battle.combat_log)
+	hud.set_status("Equipped %s." % unit.get("weapon_name", weapon_id))
+	if battle.mode == "move":
+		_show_move_highlights()
+
+
+func _begin_skill_menu() -> void:
+	if battle.selected_id == "":
+		return
+	var unit := battle.get_unit(battle.selected_id)
+	var skills := battle.available_skills(battle.selected_id)
+	hud.show_skill_picker(unit, skills)
+	hud.set_status("Skill: choose a skill, then click a highlighted tile.")
+	battle.mode = "skill_menu"
+
+
+func _on_skill_chosen(skill_id: String) -> void:
+	if battle.selected_id == "":
+		return
+	var unit := battle.get_unit(battle.selected_id)
+	var skill := SkillDatabase.get_skill(skill_id)
+	if skill == null:
+		return
+	if int(unit.get("sp", 0)) < skill.sp_cost:
+		hud.set_status("Not enough SP for %s." % skill.display_name)
+		return
+	battle.pending_skill_id = skill_id
+	battle.mode = "skill"
+	_show_skill_highlights(hover_tile)
+	hud.set_status("Target %s: click a cyan tile. Orange tiles show the AoE." % skill.display_name)
+
+
+func _show_skill_highlights(hover: Vector2i) -> void:
+	grid.clear_highlights()
+	if battle.selected_id == "" or battle.pending_skill_id == "":
+		return
+	var casts := battle.skill_cast_tiles(battle.selected_id, battle.pending_skill_id)
+	grid.highlight(casts, "skill")
+	if hover.x >= 0 and hover in casts:
+		var aoe := battle.skill_aoe_tiles(battle.selected_id, battle.pending_skill_id, hover)
+		grid.highlight(aoe, "aoe")
+
+
+func preview_skill_targeting(skill_id: String, hover: Vector2i) -> void:
+	_on_skill_chosen(skill_id)
+	hover_tile = hover
+	_show_skill_highlights(hover)
+
+
+func _execute_skill(caster_id: String, skill_id: String, tile: Vector2i) -> void:
+	var result := battle.try_skill(caster_id, skill_id, tile, rng)
+	if not bool(result.get("ok", false)):
+		hud.set_status("Skill failed: %s" % result.get("reason", "?"))
+		return
+	busy = true
+	var a_node: TacticalUnit = unit_nodes.get(caster_id)
+	if a_node:
+		a_node.play("attack")
+	await get_tree().create_timer(0.28).timeout
+	for hit in result.get("hits", []):
+		var tid := String(hit.get("id", ""))
+		if unit_nodes.has(tid):
+			if hit.has("damage"):
+				unit_nodes[tid].flash_damage()
+				_spawn_damage_number(unit_nodes[tid].global_position, int(hit["damage"]), bool(hit.get("crit", false)))
+			elif hit.has("heal"):
+				_spawn_heal_number(unit_nodes[tid].global_position, int(hit["heal"]))
+			_refresh_unit_visual(tid)
+			if bool(hit.get("defeated", false)):
+				_remove_unit_node(tid)
+	_refresh_unit_visual(caster_id)
+	if a_node:
+		a_node.play("idle")
+	busy = false
+	grid.clear_highlights()
+	battle.mode = "idle"
+	battle.pending_skill_id = ""
+	hud.hide_skill_picker()
+	hud.show_unit_card(battle.get_unit(caster_id))
+	hud.set_combat_log(battle.combat_log)
+	hud.set_status(String(result.get("summary", "Skill resolved.")))
+
+
+func _spawn_heal_number(world_pos: Vector3, amount: int) -> void:
+	var lab := Label3D.new()
+	lab.text = "+%d" % amount
+	lab.font_size = 48
+	lab.pixel_size = 0.01
+	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lab.modulate = Color(0.45, 1.0, 0.55)
+	lab.position = world_pos + Vector3(0, 1.6, 0)
+	add_child(lab)
+	var tw := create_tween()
+	tw.tween_property(lab, "position", lab.position + Vector3(0, 0.8, 0), 0.7)
+	tw.parallel().tween_property(lab, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(lab.queue_free)
 
 
 func _refresh_unit_visual(id: String) -> void:

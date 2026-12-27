@@ -2,6 +2,7 @@ class_name Pathfinder
 extends RefCounted
 
 ## Disgaea-style 4-dir BFS: MV budget, JM elevation delta, ally pass-through, enemy block.
+## Flying units may pass through occupied tiles, including enemies, but still land on empty tiles.
 
 const DIRS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)
@@ -56,7 +57,7 @@ static func reachable(
 			var to_h: int = int(elevations.get(nxt, 0))
 			if not can_step(from_h, to_h, jump_height, flying):
 				continue
-			if occupants.has(nxt):
+			if occupants.has(nxt) and not flying:
 				var occ: Dictionary = occupants[nxt]
 				var occ_team: int = int(occ.get("team", -1))
 				if occ_team != mover_team:
